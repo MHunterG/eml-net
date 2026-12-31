@@ -1,0 +1,21 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "eml-net"
+version = "0.1.0"
+description = "Train and convert small PyTorch networks using exp-minus-log trees"
+requires-python = ">=3.11"
+dependencies = ["torch>=2.4"]
+readme = "README.md"
+
+[project.optional-dependencies]
+demo = ["numpy>=1.26", "scikit-learn>=1.5"]
+dev = ["pytest>=8", "ruff>=0.9"]
+
+[tool.setuptools]
+packages = ["eml_net"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
