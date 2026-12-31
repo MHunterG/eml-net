@@ -58,7 +58,7 @@ def check_modes(models, test):
         for block, bounds in zip(models["selected"].blocks, ranges, strict=True)
     ]
     try:
-        for x, labels in sections(test):
+        for x, labels in sections(test, models["selected"].context):
             n = len(labels)
             ref = models["selected"](x).flatten(0, 1)[:n]
             for name, m in models.items():

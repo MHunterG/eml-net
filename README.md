@@ -8,7 +8,20 @@ Convert a trained PyTorch classifier to these trees with its weights intact, or 
 
 **First experiment.** On five splits of handwritten digits, conversion preserved every one of 1,800 test predictions. Training a separate EML network from scratch reached 96.5% mean accuracy, the same as the Tanh baseline. The literal interpreter was much slower. [Measurements and limitations](#digits-experiment) · [Инструкция на русском](README.ru.md)
 
-## Character transformer
+## WikiText-2 transfer
+
+[The larger transformer study](benchmarks/wiki/README.md) runs seven fixed activations with 1,315,867 parameters on WikiText-2. AffineBump reached 54.15% top-1 character accuracy, compared with 51.64% for GELU. This measures early training on a single corpus. A two-block control keeps the same vocabulary, 96-character context, training windows and optimizer budget. The [interactive report](benchmarks/wiki/index.html) compares both sizes, all three starts and scores with and without unknown-word marker targets. Open it locally after cloning.
+
+```sh
+# After installation from the instructions below
+python -m eml_net.wiki
+python -m eml_net.wiki_eval
+python -m eml_net.wiki --control
+python -m eml_net.wiki_eval --folder artifacts/wiki/control
+python -m eml_net.wiki_profile
+```
+
+## Character transformer on Tiny Shakespeare
 
 [The language experiment](benchmarks/language/README.md) searches for feed-forward activations inside a two-block causal transformer. LogGap, the selected 21-token tree, achieved 3.0255 test bits per character on Tiny Shakespeare averaged over three starts. GELU reached 3.0443 and the earlier Digits activation AffineBump reached 3.0136. Lower is better. Compact LogGap inference was slower than GELU on this CPU. Open [the offline report](benchmarks/language/index.html) locally to compare runs.
 

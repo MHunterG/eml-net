@@ -34,3 +34,5 @@ jobs:
           cmp benchmarks/report.html artifacts/report.html
           .venv/bin/python benchmarks/language/report.py
           git diff --exit-code -- benchmarks/language/index.html
+          .venv/bin/python benchmarks/wiki/report.py --out artifacts/wiki-report.html
+          cmp benchmarks/wiki/index.html artifacts/wiki-report.html

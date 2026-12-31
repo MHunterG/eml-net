@@ -1,0 +1,159 @@
+<!doctype html>
+<html lang="ru">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>EML Net · WikiText-2</title>
+<style>
+*{box-sizing:border-box}
+:root{--ink:#172838;--dim:#516779;--line:#d5dfe6;--teal:#007267;--gold:#ab4d14}
+body{margin:0;background:#f1f5f7;color:var(--ink);font:15px/1.5 system-ui,sans-serif;font-variant-numeric:tabular-nums}
+main{width:min(1120px,94%);margin:26px auto 44px}
+header,.row,nav{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+header{font-weight:650;letter-spacing:1.6px;font-size:12px;color:var(--teal);border-bottom:1px solid var(--line);padding-bottom:14px}
+h1,h2,p{margin:0}
+h1{font-size:clamp(28px,4vw,40px);margin-top:16px;letter-spacing:-.04em}
+h2{font-size:19px;letter-spacing:-.02em}
+p,small{color:var(--dim);font-size:14px}
+button,select{border:1px solid var(--line);background:white;border-radius:8px;font:inherit;color:inherit;padding:8px 14px;cursor:pointer}
+nav button[aria-pressed=true]{color:white;background:var(--teal);border-color:var(--teal)}
+button:hover,select:hover{border-color:var(--teal)}
+nav{margin:20px 0 16px}
+nav>div{display:flex;gap:7px;flex-wrap:wrap}
+.grid{display:grid;grid-template-columns:1.1fr 1fr;gap:16px}
+section{min-width:0;background:white;border:1px solid var(--line);border-radius:16px;padding:20px}
+#curve{width:100%;height:auto;display:block;margin:13px 0 0}
+#selected{color:var(--teal);font-weight:650}
+.reference{color:var(--gold);font-weight:650}
+table{width:100%;font-size:14px;border-collapse:collapse;margin:15px 0}
+td,th{text-align:right;border-bottom:1px solid #e8edef;padding:9px 5px}
+th{font-size:12px;color:var(--dim);font-weight:550;line-height:1.3}
+th:first-child,td:first-child{text-align:left}
+.active{color:var(--teal);background:#e2f6f1;font-weight:650}
+td button{font-weight:620;padding:0;border:none;color:inherit;background:transparent}
+td button:hover{text-decoration:underline}
+tr:has(button){cursor:pointer}
+tr:has(button):hover{background:#eaf6f7}
+.bottom{margin-top:16px}
+.note{margin-top:9px;font-size:13px}
+#diff{font-size:15px;color:var(--ink);font-weight:500;line-height:1.5;margin-top:12px}
+#scale td:not(:first-child), #speed td:not(:first-child){width:22%}
+#count{background:#f1f5f7;padding:4px 8px;border-radius:5px;color:var(--dim);font-size:12px}
+@media(max-width:900px){.grid{grid-template-columns:1fr}section{padding:14px}main{margin-top:16px}}
+@media(max-width:530px){header{font-size:10px;letter-spacing:1px}nav button,select{font-size:13px;padding:8px 9px}table{font-size:13px}th,td{padding:8px 3px}th{font-size:11px}.row{font-size:13px;gap:7px}td{word-break:normal}nav{align-items:flex-start}#speed td:not(:first-child){width:auto}}
+</style>
+<main>
+<header><span>EML NET &nbsp; / &nbsp; WIKITEXT-2</span><span id="spec"></span></header>
+<h1>Как размер модели влияет на результат</h1>
+<p>Предсказание следующего символа в статьях Википедии. Контекст, порядок примеров и бюджет обучения одинаковы для двух размеров сети.</p>
+<nav>
+<div><button data-source="large">4 блока · 192 канала</button><button data-source="small">2 блока · 48 каналов</button></div>
+<div>
+<select id="metric" aria-label="Целевые символы"><option value="test">Все символы</option><option value="without_unk">Без меток &lt;unk&gt;</option></select>
+<select id="seed" aria-label="Инициализация"><option value="all">Среднее</option></select>
+</div>
+</nav>
+<div class="grid">
+<section>
+<div class="row"><h2>Качество на тесте</h2><span id="count"></span></div>
+<table><thead><tr><th>Активация</th><th>Бит/символ ↓</th><th>Точность ↑</th><th>Обучение, с</th></tr></thead><tbody id="results"></tbody></table>
+<p id="diff"></p>
+<p class="note">Выберите строку, чтобы сравнить обучение с GELU. Меньше бит на символ означает, что модель в среднем увереннее предсказывает верный символ.</p>
+<p id="mask" class="note"></p>
+</section>
+<section>
+<h2>Динамика обучения</h2>
+<p class="note">Потери на валидационном отрывке, бит на символ</p>
+<svg id="curve" role="img" aria-label="Изменение ошибки за четыре замера" viewBox="0 0 460 244"></svg>
+<div class="row"><span id="selected"></span><span class="reference">┄ GELU</span><small>Шаги AdamW</small></div>
+<p class="note" id="training"></p>
+</section>
+</div>
+<div class="grid bottom">
+<section>
+<h2>Два размера сети</h2>
+<p class="note">На одних и тех же тестовых позициях, бит на символ</p>
+<table><thead><tr><th>Активация</th><th>2 блока</th><th>4 блока</th><th>Разница</th></tr></thead><tbody id="scale"></tbody></table>
+<p>Отрицательная разница означает, что при увеличении сети ошибка стала меньше.</p>
+</section>
+<section>
+<h2>Скорость сети с четырьмя блоками</h2>
+<p class="note">Время прямого прохода в мс для 6 × 96 символов. CPU M1, один поток, float32.</p>
+<table><thead><tr><th>Активация</th><th>Формула</th><th>Дерево EML</th></tr></thead><tbody id="speed"></tbody></table>
+<p>Дерево и короткую формулу проверяли с одними весами. Прочерк означает, что проверялся только стандартный вариант PyTorch.</p>
+</section>
+</div>
+<p class="note">Обучение на GPU M1. Сводные значения показывают среднюю точность и ошибку за три запуска, а также медиану времени обучения. Таблица скорости показывает медиану по трём запускам независимо от фильтров. Время обучения зависит от нагрузки на Mac.</p>
+</main>
+<script>
+const data=/*WIKI_DATA*/{"large": {"params": 1315867, "train": 10780437, "targets": 1255017, "masked": 76090, "model": {"width": 192, "layers": 4, "heads": 4, "context": 96}, "seeds": [101, 102, 103], "steps": 2000, "validation": 18432, "runs": [{"name": "GELU", "seed": 101, "test": {"bpc": 2.3766036135907593, "accuracy": 0.5186957626868799}, "without_unk": {"bpc": 2.4629356042478854, "accuracy": 0.5001624358420835}, "curve": [3.1028480412165775, 2.771366921898725, 2.5661701024788526, 2.466282464202633], "seconds": 25.974191416520625}, {"name": "LogGap", "seed": 101, "test": {"bpc": 2.26784776115838, "accuracy": 0.5427249192640419}, "without_unk": {"bpc": 2.3463907501081605, "accuracy": 0.5258315400359819}, "curve": [3.0445782170940805, 2.6735526300245733, 2.451987457354751, 2.347102385428126], "seconds": 25.336315458174795}, {"name": "AffineBump", "seed": 101, "test": {"bpc": 2.230018614184054, "accuracy": 0.5494204460975429}, "without_unk": {"bpc": 2.3065131049078764, "accuracy": 0.5329405467853395}, "curve": [3.042381119620125, 2.6703698426509725, 2.429357941935855, 2.3169584511542656], "seconds": 29.217784917913377}, {"name": "SiLU", "seed": 101, "test": {"bpc": 2.4658527178677665, "accuracy": 0.5002585622346152}, "without_unk": {"bpc": 2.5576256165556885, "accuracy": 0.48068879582874935}, "curve": [3.147282357915931, 2.8691617606241455, 2.6521241650025704, 2.549805762157422], "seconds": 28.53373120771721}, {"name": "LogBump", "seed": 101, "test": {"bpc": 2.3044024046361113, "accuracy": 0.5343226426414941}, "without_unk": {"bpc": 2.3844043460108733, "accuracy": 0.5169666993800295}, "curve": [3.061006534961632, 2.732801952671284, 2.5083277507896673, 2.3937060912854626], "seconds": 35.11060308245942}, {"name": "ReLU", "seed": 101, "test": {"bpc": 2.429021036720659, "accuracy": 0.5082138329600316}, "without_unk": {"bpc": 2.5184301833092633, "accuracy": 0.48912612909874825}, "curve": [3.1253197912170814, 2.836225095628841, 2.6253554093610756, 2.5154506224761684], "seconds": 31.475329166743904}, {"name": "Bump", "seed": 101, "test": {"bpc": 2.714461894239282, "accuracy": 0.4510257629976327}, "without_unk": {"bpc": 2.820469901393424, "accuracy": 0.42850151027162836}, "curve": [3.4617544312818187, 3.0811884315118148, 2.9109802594222423, 2.817077235212379], "seconds": 35.121978166047484}, {"name": "GELU", "seed": 102, "test": {"bpc": 2.383505162419497, "accuracy": 0.517071880301223}, "without_unk": {"bpc": 2.4703693095603385, "accuracy": 0.4985372291923079}, "curve": [3.126634617692111, 2.8188865309178226, 2.6000824823800524, 2.4972528706598065], "seconds": 33.35235924925655}, {"name": "LogGap", "seed": 102, "test": {"bpc": 2.3126883825732323, "accuracy": 0.5313139184568815}, "without_unk": {"bpc": 2.396338662806063, "accuracy": 0.5135686942448514}, "curve": [3.055855004856055, 2.713360651634084, 2.5119471830046254, 2.416364996628472], "seconds": 35.28007699875161}, {"name": "AffineBump", "seed": 102, "test": {"bpc": 2.297715313090989, "accuracy": 0.5350732300837359}, "without_unk": {"bpc": 2.3801984387162496, "accuracy": 0.5176223803509462}, "curve": [3.0554495844204204, 2.72653226780653, 2.505280829710248, 2.4053388449163555], "seconds": 36.082716084085405}, {"name": "SiLU", "seed": 102, "test": {"bpc": 2.4328472137617454, "accuracy": 0.5079285778599015}, "without_unk": {"bpc": 2.5235613793827545, "accuracy": 0.4887690247148466}, "curve": [3.1459301156597466, 2.857110859841455, 2.6423427854990322, 2.5505009542505768], "seconds": 34.79570770775899}, {"name": "LogBump", "seed": 102, "test": {"bpc": 2.2767486346805006, "accuracy": 0.5402452715779945}, "without_unk": {"bpc": 2.358038612198673, "accuracy": 0.5230561349430457}, "curve": [3.1126184902671947, 2.6984714638366536, 2.4847069655895657, 2.3735548840838674], "seconds": 39.38627354055643}, {"name": "ReLU", "seed": 102, "test": {"bpc": 2.4142998812497902, "accuracy": 0.5117635856725447}, "without_unk": {"bpc": 2.504443100758826, "accuracy": 0.4928557917496164}, "curve": [3.1369592330621745, 2.8322002811966156, 2.6232074607068996, 2.522020512612595], "seconds": 33.48126983363181}, {"name": "Bump", "seed": 102, "test": {"bpc": 2.6699365775777903, "accuracy": 0.45926708562513496}, "without_unk": {"bpc": 2.774901355404135, "accuracy": 0.4371373291136771}, "curve": [3.495937741185677, 3.0679822277173616, 2.8703333446601897, 2.7759729612541326], "seconds": 35.48104158276692}, {"name": "GELU", "seed": 103, "test": {"bpc": 2.4016775041479494, "accuracy": 0.5134464314029212}, "without_unk": {"bpc": 2.4897124295467323, "accuracy": 0.4946862698029649}, "curve": [3.1061128834238234, 2.81727004687318, 2.610381758972889, 2.5091230750039903], "seconds": 32.21058124862611}, {"name": "LogGap", "seed": 103, "test": {"bpc": 2.3204670307429622, "accuracy": 0.5306310591808716}, "without_unk": {"bpc": 2.403866034221561, "accuracy": 0.5130063184573769}, "curve": [3.0516882856276846, 2.728031306809817, 2.5220827703322075, 2.419552637734664], "seconds": 33.97954908153042}, {"name": "AffineBump", "seed": 103, "test": {"bpc": 2.2740462378724815, "accuracy": 0.5398930851135881}, "without_unk": {"bpc": 2.3539167048962653, "accuracy": 0.5227821569953016}, "curve": [3.013136998575579, 2.6995840004959017, 2.4790815659533103, 2.3812347884673293], "seconds": 35.652738250326365}, {"name": "SiLU", "seed": 103, "test": {"bpc": 2.4702253066514523, "accuracy": 0.49906973371675445}, "without_unk": {"bpc": 2.5634324957652703, "accuracy": 0.47934265650036006}, "curve": [3.165564572323049, 2.8696355919364556, 2.6730918693937284, 2.5733003120917908], "seconds": 34.35472579067573}, {"name": "LogBump", "seed": 103, "test": {"bpc": 2.328065807648676, "accuracy": 0.5299912272104681}, "without_unk": {"bpc": 2.41108345695597, "accuracy": 0.5123506374864601}, "curve": [3.0525058147131525, 2.7724639036826617, 2.5441347680095054, 2.4398866433849427], "seconds": 35.095953083597124}, {"name": "ReLU", "seed": 103, "test": {"bpc": 2.444096144123479, "accuracy": 0.5055700440711162}, "without_unk": {"bpc": 2.5347487245704827, "accuracy": 0.4863388488006467}, "curve": [3.1445525346263357, 2.854413827910624, 2.639209185163578, 2.5494021379850307], "seconds": 34.36209362465888}, {"name": "Bump", "seed": 103, "test": {"bpc": 2.7870098066771796, "accuracy": 0.43608174231902835}, "without_unk": {"bpc": 2.900249624268805, "accuracy": 0.41263369148386625}, "curve": [3.4926546688174405, 3.110936843907058, 2.9549520574458743, 2.893060890190077], "seconds": 33.68008295726031}]}, "small": {"params": 70075, "train": 10780437, "targets": 1255017, "masked": 76090, "model": {"width": 48, "layers": 2, "heads": 4, "context": 96}, "seeds": [101, 102, 103], "steps": 2000, "validation": 18432, "runs": [{"name": "GELU", "seed": 101, "test": {"bpc": 3.258704639113757, "accuracy": 0.34988211315065854}, "without_unk": {"bpc": 3.3906701476248955, "accuracy": 0.3216492624225249}, "curve": [3.5648525652476115, 3.452407174207425, 3.3929336244023562, 3.366107808739142], "seconds": 19.00686208391562}, {"name": "LogGap", "seed": 101, "test": {"bpc": 3.2530574905811913, "accuracy": 0.35057692445600336}, "without_unk": {"bpc": 3.385663598110123, "accuracy": 0.3221972183180129}, "curve": [3.5584228982991886, 3.4429444976651187, 3.3872266285528583, 3.363262183797966], "seconds": 11.220205125398934}, {"name": "AffineBump", "seed": 101, "test": {"bpc": 3.214678847747518, "accuracy": 0.35881346627177163}, "without_unk": {"bpc": 3.3473650627446965, "accuracy": 0.33064218564847525}, "curve": [3.55120681201592, 3.4373596859344673, 3.3627622493410914, 3.3289259622083067], "seconds": 11.321326416917145}, {"name": "GELU", "seed": 102, "test": {"bpc": 3.229714794425691, "accuracy": 0.3565656879548245}, "without_unk": {"bpc": 3.3638008984921615, "accuracy": 0.32833076178592907}, "curve": [3.551519056073153, 3.4211356834561415, 3.356191633055694, 3.335260541859986], "seconds": 13.075509458314627}, {"name": "LogGap", "seed": 102, "test": {"bpc": 3.219715451114219, "accuracy": 0.358497932697326}, "without_unk": {"bpc": 3.3534179102115793, "accuracy": 0.33024606273331597}, "curve": [3.5508133157107458, 3.4222936617535837, 3.35927837767338, 3.335057908078903], "seconds": 11.67689037648961}, {"name": "AffineBump", "seed": 102, "test": {"bpc": 3.2093142599728206, "accuracy": 0.3596548891369599}, "without_unk": {"bpc": 3.341336452664208, "accuracy": 0.33161510424309565}, "curve": [3.5365509091297938, 3.4134045664610886, 3.345145225609143, 3.3193928492158804], "seconds": 11.87007958162576}, {"name": "GELU", "seed": 103, "test": {"bpc": 3.289307241328432, "accuracy": 0.34533635799355705}, "without_unk": {"bpc": 3.4209328748169785, "accuracy": 0.3166082378298232}, "curve": [3.5650291723208647, 3.46363832923937, 3.414547028101587, 3.395282372356006], "seconds": 14.244563958607614}, {"name": "LogGap", "seed": 103, "test": {"bpc": 3.2784214216930496, "accuracy": 0.3463004883599186}, "without_unk": {"bpc": 3.4139127780382164, "accuracy": 0.3173054820188188}, "curve": [3.5571688390274634, 3.4463842653374757, 3.399952924314671, 3.3843250519226014], "seconds": 12.481374833732843}, {"name": "AffineBump", "seed": 103, "test": {"bpc": 3.263771621297106, "accuracy": 0.34996099654426993}, "without_unk": {"bpc": 3.397137898289264, "accuracy": 0.3212039422288233}, "curve": [3.5559202449821994, 3.4482651822624115, 3.3944509317850016, 3.371470571758346], "seconds": 12.071598624810576}]}, "ms": {"GELU": 5.204936999999999, "LogGap": 7.3691045, "AffineBump": 5.942125, "SiLU": 5.6169375, "LogBump": 7.575396, "ReLU": 4.6945415, "Bump": 5.8217704999999995, "LogGap_tree": 17.8491245, "AffineBump_tree": 19.764291999999998, "LogBump_tree": 19.819, "Bump_tree": 15.3539795}}/*WIKI_DATA*/;
+const el=id=>document.getElementById(id);
+const fmt=(n,d=3)=>n.toFixed(d).replace('.',',');
+const integer=n=>n.toLocaleString("ru-RU");
+const mean=a=>a.reduce((x,y)=>x+y,0)/a.length;
+const median=a=>a.sort((x,y)=>x-y)[Math.floor(a.length/2)];
+let kind='large',selected='AffineBump';
+function aggregate(source){
+ const subset=data[source].runs.filter(r=>el("seed").value==="all"||String(r.seed)===el("seed").value);
+ const scores={};
+ for(const a of new Set(subset.map(r=>r.name))){
+  const rr=subset.filter(r=>r.name===a),key=el('metric').value;
+  if(rr.some(r=>r.failure))continue;
+  scores[a]={bpc:mean(rr.map(r=>r[key].bpc)),acc:mean(rr.map(r=>r[key].accuracy)),time:median(rr.map(r=>r.seconds)),line:rr[0].curve.map((_,i)=>mean(rr.map(r=>r.curve[i])))};
+ }
+ return scores;
+}
+function plot(scores){
+ const s=scores[selected].line,g=scores.GELU.line;
+ const top=Math.ceil(Math.max(...s,...g)*5)/5,bot=Math.floor(Math.min(...s,...g)*5)/5;
+ const x=i=>41+125*i,y=v=>209-188*(v-bot)/(top-bot||1);
+ let svg='';
+ for(let i=0;i<5;i++){
+  const n=bot+i*(top-bot)/4;
+  svg+='<path stroke="#d8e3e9" d="M37 '+y(n)+'H428"/><text x="30" y="'+(y(n)+4)+'" text-anchor="end" font-size="12" fill="#516779">'+fmt(n,2)+'</text>';
+ }
+ for(let i=0;i<s.length;i++)svg+='<text x="'+x(i)+'" y="235" text-anchor="middle" fill="#516779" font-size="12">'+integer(data[kind].steps*(i+1)/4)+'</text>';
+ for(const [a,ink,dash] of [[g,'#ab4d14','6 5'],[s,'#007267','none']]){
+  svg+='<polyline stroke="'+ink+'" fill="none" stroke-width="2.8" stroke-dasharray="'+dash+'" points="'+a.map((v,i)=>x(i)+','+y(v)).join(' ')+'"/>';
+  a.forEach((v,i)=>{svg+='<circle fill="'+ink+'" stroke="white" stroke-width="1.5" r="4.5" cx="'+x(i)+'" cy="'+y(v)+'"><title>'+fmt(v,4)+'</title></circle>'});
+ }
+ el('curve').innerHTML=svg;
+ el('selected').textContent='━ '+selected;
+ el('training').textContent='На '+integer(data[kind].validation)+' символах ошибка '+selected+' изменилась с '+fmt(s[0])+' до '+fmt(s.at(-1))+'. Тестовая часть отделена от валидационной.';
+}
+function draw(){
+ const main=aggregate("large"), small=aggregate("small"), scores=kind==='large'?main:small, d=data[kind];
+ if(!scores[selected])selected="LogGap";
+ for(const b of document.querySelectorAll('nav button'))b.setAttribute('aria-pressed',String(b.dataset.source===kind));
+ el("spec").textContent=integer(d.params)+" ПАРАМЕТРОВ · КОНТЕКСТ "+d.model.context;
+ const masked=el("metric").value==="without_unk";
+ el('count').textContent=integer(d.targets-(masked?d.masked:0))+' позиций';
+ el('mask').textContent=masked?'Позиции внутри строки <unk> исключены из оценки. Во входном тексте строка остаётся.':'В тесте сохранены все символы, включая метки неизвестных слов <unk>.';
+ for(const id of ['results','scale','speed'])el(id).replaceChildren();
+ for(const a of Object.keys(scores).sort((a,b)=>scores[a].bpc-scores[b].bpc)){
+  const s=scores[a],tr=el('results').insertRow(),b=document.createElement('button');
+  b.textContent=a;b.setAttribute('aria-pressed',String(selected===a));
+  tr.insertCell().append(b);
+  tr.onclick=()=>{selected=a;draw();el('results').querySelector('[aria-pressed=true]').focus({preventScroll:true})};
+  if(a===selected)tr.className="active";
+  for(const v of [fmt(s.bpc,4),fmt(s.acc*100,2)+' %',fmt(s.time,1)])tr.insertCell().textContent=v;
+ }
+ const diff=100*(scores[selected].bpc/scores.GELU.bpc-1);
+ el("diff").textContent=selected==='GELU'?'GELU выбрана для сравнения.':selected+' · ошибка '+(diff<0?'ниже':'выше')+' на '+fmt(Math.abs(diff),2)+' % по сравнению с GELU.';
+ for(const a of Object.keys(small)){
+  if(!main[a])continue;
+  const row=el('scale').insertRow();
+  if(a===selected)row.className="active";
+  for(const v of [a,fmt(small[a].bpc),fmt(main[a].bpc),fmt(main[a].bpc-small[a].bpc)])row.insertCell().textContent=v;
+ }
+ for(const a of Object.keys(data.ms).filter(k=>!k.endsWith('_tree')).sort((a,b)=>data.ms[a]-data.ms[b])){
+  const row=el("speed").insertRow();if(a===selected)row.className="active";
+  for(const v of [a,fmt(data.ms[a]),data.ms[a+'_tree']?fmt(data.ms[a+'_tree']):'—'])row.insertCell().textContent=v;
+ }
+ plot(scores);
+}
+for(const n of data.large.seeds)el("seed").add(new Option("Запуск "+n,n));
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{kind=b.dataset.source;draw()});
+el('seed').onchange=el('metric').onchange=draw;
+draw();
+</script>
+</html>

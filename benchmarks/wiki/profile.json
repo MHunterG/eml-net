@@ -1,0 +1,507 @@
+{
+  "device": "cpu",
+  "threads": 1,
+  "batch": 6,
+  "context": 96,
+  "median_ms": {
+    "GELU": 5.204936999999999,
+    "LogGap": 7.3691045,
+    "AffineBump": 5.942125,
+    "SiLU": 5.6169375,
+    "LogBump": 7.575396,
+    "ReLU": 4.6945415,
+    "Bump": 5.8217704999999995,
+    "LogGap_tree": 17.8491245,
+    "AffineBump_tree": 19.764291999999998,
+    "LogBump_tree": 19.819,
+    "Bump_tree": 15.3539795
+  },
+  "runs": [
+    {
+      "seed": 101,
+      "tree_check": {
+        "LogGap": {
+          "preactivation_ranges": [
+            [
+              -6.641786098480225,
+              7.055870532989502
+            ],
+            [
+              -8.069437980651855,
+              8.57141399383545
+            ],
+            [
+              -7.460564136505127,
+              8.325715065002441
+            ],
+            [
+              -6.70351505279541,
+              7.966317176818848
+            ]
+          ],
+          "compared_targets": 18432,
+          "comparisons": {
+            "selected": {
+              "max_logit_error": 0.0,
+              "changed_predictions": 0
+            },
+            "direct": {
+              "max_logit_error": 7.152557373046875e-06,
+              "changed_predictions": 0
+            }
+          },
+          "gradient": {
+            "targets": 576,
+            "relative_l2": 7.157156599853548e-07,
+            "max_abs": 3.4458935260772705e-08
+          }
+        },
+        "AffineBump": {
+          "preactivation_ranges": [
+            [
+              -5.79395866394043,
+              5.852255344390869
+            ],
+            [
+              -6.253806114196777,
+              7.021795272827148
+            ],
+            [
+              -6.355632305145264,
+              6.667932033538818
+            ],
+            [
+              -5.963194370269775,
+              6.668325901031494
+            ]
+          ],
+          "compared_targets": 18432,
+          "comparisons": {
+            "selected": {
+              "max_logit_error": 0.0,
+              "changed_predictions": 0
+            },
+            "direct": {
+              "max_logit_error": 1.0013580322265625e-05,
+              "changed_predictions": 0
+            }
+          },
+          "gradient": {
+            "targets": 576,
+            "relative_l2": 9.006705862014398e-07,
+            "max_abs": 6.332993507385254e-08
+          }
+        },
+        "LogBump": {
+          "preactivation_ranges": [
+            [
+              -5.24656867980957,
+              5.754477024078369
+            ],
+            [
+              -6.612903594970703,
+              6.775889873504639
+            ],
+            [
+              -6.409788608551025,
+              6.77030611038208
+            ],
+            [
+              -6.914111137390137,
+              6.703719615936279
+            ]
+          ],
+          "compared_targets": 18432,
+          "comparisons": {
+            "selected": {
+              "max_logit_error": 0.0,
+              "changed_predictions": 0
+            },
+            "direct": {
+              "max_logit_error": 8.58306884765625e-06,
+              "changed_predictions": 0
+            }
+          },
+          "gradient": {
+            "targets": 576,
+            "relative_l2": 8.899136534175656e-07,
+            "max_abs": 3.3527612686157227e-08
+          }
+        },
+        "Bump": {
+          "preactivation_ranges": [
+            [
+              -10.345229148864746,
+              10.1348295211792
+            ],
+            [
+              -11.187410354614258,
+              10.728520393371582
+            ],
+            [
+              -11.994651794433594,
+              11.645299911499023
+            ],
+            [
+              -11.922835350036621,
+              10.866613388061523
+            ]
+          ],
+          "compared_targets": 18432,
+          "comparisons": {
+            "selected": {
+              "max_logit_error": 0.0,
+              "changed_predictions": 0
+            },
+            "direct": {
+              "max_logit_error": 9.775161743164062e-06,
+              "changed_predictions": 0
+            }
+          },
+          "gradient": {
+            "targets": 576,
+            "relative_l2": 7.021226178376561e-07,
+            "max_abs": 2.60770320892334e-08
+          }
+        }
+      },
+      "ms": {
+        "GELU": 5.5658955,
+        "LogGap": 8.169729499999999,
+        "AffineBump": 6.275,
+        "SiLU": 5.913749999999999,
+        "LogBump": 8.2285,
+        "ReLU": 4.9949165,
+        "Bump": 6.092853999999999,
+        "LogGap_tree": 20.297354499999997,
+        "AffineBump_tree": 22.4430415,
+        "LogBump_tree": 22.121499999999997,
+        "Bump_tree": 17.349271
+      }
+    },
+    {
+      "seed": 102,
+      "tree_check": {
+        "LogGap": {
+          "preactivation_ranges": [
+            [
+              -6.196712493896484,
+              6.659554481506348
+            ],
+            [
+              -7.828573703765869,
+              8.448036193847656
+            ],
+            [
+              -7.889786243438721,
+              7.6766743659973145
+            ],
+            [
+              -7.383551597595215,
+              7.688942909240723
+            ]
+          ],
+          "compared_targets": 18432,
+          "comparisons": {
+            "selected": {
+              "max_logit_error": 0.0,
+              "changed_predictions": 0
+            },
+            "direct": {
+              "max_logit_error": 8.58306884765625e-06,
+              "changed_predictions": 0
+            }
+          },
+          "gradient": {
+            "targets": 576,
+            "relative_l2": 7.77074184019648e-07,
+            "max_abs": 2.60770320892334e-08
+          }
+        },
+        "AffineBump": {
+          "preactivation_ranges": [
+            [
+              -5.254543781280518,
+              5.137595176696777
+            ],
+            [
+              -5.491037845611572,
+              6.370819091796875
+            ],
+            [
+              -5.7115373611450195,
+              6.771015644073486
+            ],
+            [
+              -6.021753311157227,
+              6.934513568878174
+            ]
+          ],
+          "compared_targets": 18432,
+          "comparisons": {
+            "selected": {
+              "max_logit_error": 0.0,
+              "changed_predictions": 0
+            },
+            "direct": {
+              "max_logit_error": 1.1444091796875e-05,
+              "changed_predictions": 0
+            }
+          },
+          "gradient": {
+            "targets": 576,
+            "relative_l2": 9.923972075402054e-07,
+            "max_abs": 4.0978193283081055e-08
+          }
+        },
+        "LogBump": {
+          "preactivation_ranges": [
+            [
+              -5.671660423278809,
+              5.898410797119141
+            ],
+            [
+              -6.241252899169922,
+              6.379879474639893
+            ],
+            [
+              -5.668682098388672,
+              7.298004150390625
+            ],
+            [
+              -6.364445686340332,
+              6.829733848571777
+            ]
+          ],
+          "compared_targets": 18432,
+          "comparisons": {
+            "selected": {
+              "max_logit_error": 0.0,
+              "changed_predictions": 0
+            },
+            "direct": {
+              "max_logit_error": 7.867813110351562e-06,
+              "changed_predictions": 0
+            }
+          },
+          "gradient": {
+            "targets": 576,
+            "relative_l2": 8.354603968680766e-07,
+            "max_abs": 3.725290298461914e-08
+          }
+        },
+        "Bump": {
+          "preactivation_ranges": [
+            [
+              -9.837818145751953,
+              10.402880668640137
+            ],
+            [
+              -11.955004692077637,
+              11.479063034057617
+            ],
+            [
+              -11.52357292175293,
+              11.692924499511719
+            ],
+            [
+              -12.526232719421387,
+              10.871604919433594
+            ]
+          ],
+          "compared_targets": 18432,
+          "comparisons": {
+            "selected": {
+              "max_logit_error": 0.0,
+              "changed_predictions": 0
+            },
+            "direct": {
+              "max_logit_error": 1.1444091796875e-05,
+              "changed_predictions": 0
+            }
+          },
+          "gradient": {
+            "targets": 576,
+            "relative_l2": 8.768706157550341e-07,
+            "max_abs": 2.9802322387695312e-08
+          }
+        }
+      },
+      "ms": {
+        "GELU": 4.904437,
+        "LogGap": 7.069354,
+        "AffineBump": 5.6269585,
+        "SiLU": 5.305375,
+        "LogBump": 7.214916499999999,
+        "ReLU": 4.417104,
+        "Bump": 5.4903335,
+        "LogGap_tree": 17.410771,
+        "AffineBump_tree": 19.161187499999997,
+        "LogBump_tree": 18.977458499999997,
+        "Bump_tree": 14.8694165
+      }
+    },
+    {
+      "seed": 103,
+      "tree_check": {
+        "LogGap": {
+          "preactivation_ranges": [
+            [
+              -5.779789924621582,
+              7.544630527496338
+            ],
+            [
+              -7.457718372344971,
+              7.531735420227051
+            ],
+            [
+              -7.90792989730835,
+              8.867561340332031
+            ],
+            [
+              -7.249133110046387,
+              8.257248878479004
+            ]
+          ],
+          "compared_targets": 18432,
+          "comparisons": {
+            "selected": {
+              "max_logit_error": 0.0,
+              "changed_predictions": 0
+            },
+            "direct": {
+              "max_logit_error": 9.5367431640625e-06,
+              "changed_predictions": 0
+            }
+          },
+          "gradient": {
+            "targets": 576,
+            "relative_l2": 8.448169135491471e-07,
+            "max_abs": 2.2351741790771484e-08
+          }
+        },
+        "AffineBump": {
+          "preactivation_ranges": [
+            [
+              -4.685934543609619,
+              6.141252040863037
+            ],
+            [
+              -6.211414813995361,
+              6.466423511505127
+            ],
+            [
+              -6.296048164367676,
+              6.951164722442627
+            ],
+            [
+              -6.047913551330566,
+              6.578899383544922
+            ]
+          ],
+          "compared_targets": 18432,
+          "comparisons": {
+            "selected": {
+              "max_logit_error": 0.0,
+              "changed_predictions": 0
+            },
+            "direct": {
+              "max_logit_error": 1.430511474609375e-05,
+              "changed_predictions": 0
+            }
+          },
+          "gradient": {
+            "targets": 576,
+            "relative_l2": 1.042202178951871e-06,
+            "max_abs": 5.21540641784668e-08
+          }
+        },
+        "LogBump": {
+          "preactivation_ranges": [
+            [
+              -5.464648723602295,
+              5.953567028045654
+            ],
+            [
+              -5.892916202545166,
+              6.6314592361450195
+            ],
+            [
+              -5.977441787719727,
+              6.614297389984131
+            ],
+            [
+              -5.731925010681152,
+              6.253947734832764
+            ]
+          ],
+          "compared_targets": 18432,
+          "comparisons": {
+            "selected": {
+              "max_logit_error": 0.0,
+              "changed_predictions": 0
+            },
+            "direct": {
+              "max_logit_error": 1.6689300537109375e-05,
+              "changed_predictions": 0
+            }
+          },
+          "gradient": {
+            "targets": 576,
+            "relative_l2": 1.0086357300469432e-06,
+            "max_abs": 3.3527612686157227e-08
+          }
+        },
+        "Bump": {
+          "preactivation_ranges": [
+            [
+              -10.645790100097656,
+              10.788152694702148
+            ],
+            [
+              -12.114985466003418,
+              11.747007369995117
+            ],
+            [
+              -11.989623069763184,
+              11.073863983154297
+            ],
+            [
+              -13.949243545532227,
+              10.776468276977539
+            ]
+          ],
+          "compared_targets": 18432,
+          "comparisons": {
+            "selected": {
+              "max_logit_error": 0.0,
+              "changed_predictions": 0
+            },
+            "direct": {
+              "max_logit_error": 6.318092346191406e-06,
+              "changed_predictions": 0
+            }
+          },
+          "gradient": {
+            "targets": 576,
+            "relative_l2": 5.790328551921613e-07,
+            "max_abs": 3.725290298461914e-08
+          }
+        }
+      },
+      "ms": {
+        "GELU": 5.204936999999999,
+        "LogGap": 7.3691045,
+        "AffineBump": 5.942125,
+        "SiLU": 5.6169375,
+        "LogBump": 7.575396,
+        "ReLU": 4.6945415,
+        "Bump": 5.8217704999999995,
+        "LogGap_tree": 17.8491245,
+        "AffineBump_tree": 19.764291999999998,
+        "LogBump_tree": 19.819,
+        "Bump_tree": 15.3539795
+      }
+    }
+  ]
+}
