@@ -78,3 +78,6 @@ _SCALED = E(E("1", D(X("1"), "1")), G("x"))
 AFFINE_BUMP = D("1", X(_SCALED))
 NEG_AFFINE_BUMP = D(_SCALED, X("1"))
 LOG_BUMP = E(E(ZERO, G("x")), D(X("1"), "x"))
+
+# Selected by validation loss in the character transformer.
+LOG_GAP = E("1", E(E("1", G("x")), E("1", G(X("1")))))

@@ -32,3 +32,5 @@ jobs:
           .venv/bin/python -m eml_net.profile artifacts/smoke
           .venv/bin/python benchmarks/report.py
           cmp benchmarks/report.html artifacts/report.html
+          .venv/bin/python benchmarks/language/report.py
+          git diff --exit-code -- benchmarks/language/index.html

@@ -62,6 +62,24 @@ def score(net, x, y):
 
 def select(words, train_x, train_y, val_x, val_y, log, *, stages=STAGES, factor=5):
     """Return a validation ranking. Test inputs are deliberately absent."""
+
+    def prepare(steps, repeats):
+        inputs = list(starts(len(train_x), steps, range(repeats)))
+
+        def trial(word):
+            scores = [
+                score(fit(EMLTree(word), start, train_x, train_y), val_x, val_y)
+                for start in inputs
+            ]
+            return mean(v[0] for v in scores), mean(v[1] for v in scores) / len(val_y)
+
+        return trial
+
+    return successive_halving(words, prepare, log, stages, factor)
+
+
+def successive_halving(words, prepare, log, stages, factor=5):
+    """Prepare a matched validation trial for each budget, then keep the best fraction."""
     writer = csv.writer(log, lineterminator="\n")
     writer.writerow(
         [
@@ -79,21 +97,18 @@ def select(words, train_x, train_y, val_x, val_y, log, *, stages=STAGES, factor=
     if not words:
         raise NoCandidate("empty candidate pool, increase --max-k")
     for i, (steps, repeats) in enumerate(stages, 1):
-        inputs = list(starts(len(train_x), steps, range(repeats)))
+        trial = prepare(steps, repeats)
         ranked = []
         for word in words:
             try:
-                scores = [
-                    score(fit(EMLTree(word), start, train_x, train_y), val_x, val_y)
-                    for start in inputs
-                ]
+                loss, accuracy = trial(word)
+                if not math.isfinite(loss) or not math.isfinite(accuracy):
+                    raise FloatingPointError("nonfinite score")
             except FloatingPointError:
                 writer.writerow(
                     [i, steps, repeats, word, len(word), "", "", "nonfinite"]
                 )
                 continue
-            loss = mean(v[0] for v in scores)
-            accuracy = mean(v[1] for v in scores) / len(val_y)
             writer.writerow([i, steps, repeats, word, len(word), loss, accuracy, "ok"])
             ranked.append(
                 {"rpn": word, "k": len(word), "loss": loss, "accuracy": accuracy}

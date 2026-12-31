@@ -1,0 +1,44 @@
+{
+  "preactivation_ranges": [
+    [
+      -5.275718688964844,
+      6.084587574005127
+    ],
+    [
+      -9.279213905334473,
+      8.408634185791016
+    ]
+  ],
+  "compared_targets": 55769,
+  "comparisons": {
+    "selected": {
+      "max_logit_error": 0.0,
+      "changed_predictions": 0
+    },
+    "fused": {
+      "max_logit_error": 1.0013580322265625e-05,
+      "changed_predictions": 0
+    },
+    "fused_unchecked": {
+      "max_logit_error": 1.0013580322265625e-05,
+      "changed_predictions": 0
+    },
+    "direct": {
+      "max_logit_error": 1.2874603271484375e-05,
+      "changed_predictions": 0
+    }
+  },
+  "seed": 44,
+  "word": "11xx1EEE111E11E1EEEEE",
+  "batch": 8,
+  "context": 48,
+  "milliseconds": {
+    "selected": 2.290833,
+    "fused": 1.9808124999999999,
+    "fused_unchecked": 1.502021,
+    "direct": 1.2551875,
+    "GELU": 1.074875,
+    "SiLU": 1.0941245,
+    "ReLU": 1.0090625
+  }
+}

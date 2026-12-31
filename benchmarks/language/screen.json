@@ -1,0 +1,740 @@
+{
+  "passed": {
+    "111Ex1EEE": {
+      "boundaries": [
+        15.154262241479262
+      ],
+      "probe_max_error": 2.444754749753031e-07
+    },
+    "111Ex1EEE1E": {
+      "boundaries": [
+        15.154262241479262
+      ],
+      "probe_max_error": 5.229511823579003e-07
+    },
+    "111E1x1EE1EEE": {
+      "boundaries": [
+        -12.435980413020218
+      ],
+      "probe_max_error": 3.0348622703790795e-07
+    },
+    "11111EEEx1EEE": {
+      "boundaries": [
+        8.819427634330278
+      ],
+      "probe_max_error": 1.6258570580962584e-06
+    },
+    "111E1x1EE1EEE1E": {
+      "boundaries": [
+        -12.435980413020218
+      ],
+      "probe_max_error": 1.1214945963011758e-06
+    },
+    "111Ex1EEE11EE1E": {
+      "boundaries": [
+        15.154262241479262
+      ],
+      "probe_max_error": 1.5596024947051035e-06
+    },
+    "111111EEExx1EEEEE": {
+      "boundaries": [],
+      "probe_max_error": 5.959104485420141e-07
+    },
+    "111E111EEx1EE1EEE": {
+      "boundaries": [
+        -9.579320716718382
+      ],
+      "probe_max_error": 1.03801325712638e-06
+    },
+    "1111EE1xx1EEE1EEE": {
+      "boundaries": [],
+      "probe_max_error": 2.3669551252325505e-07
+    },
+    "1111EE11E1EEx1EEE": {
+      "boundaries": [
+        17.40329743982172
+      ],
+      "probe_max_error": 6.191302319713543e-07
+    },
+    "1111Ex1EEE1E11EEE": {
+      "boundaries": [
+        15.154262241479262
+      ],
+      "probe_max_error": 6.811104493742448e-07
+    },
+    "111Ex1EEE11Ex1EEE": {
+      "boundaries": [
+        15.154262241479262
+      ],
+      "probe_max_error": 8.49975057892749e-07
+    },
+    "111Ex1EEE1Exx1EEE": {
+      "boundaries": [
+        15.154262241479262
+      ],
+      "probe_max_error": 4.110853481620325e-06
+    },
+    "1x111E1E1EE1EEE1E": {
+      "boundaries": [],
+      "probe_max_error": 2.548276520908388e-07
+    },
+    "1xx1EEE11E1E1EE1E": {
+      "boundaries": [],
+      "probe_max_error": 5.9952421143094625e-06
+    },
+    "111Ex1EEExx1EEE1E": {
+      "boundaries": [
+        15.154262241479262
+      ],
+      "probe_max_error": 5.183603750680277e-07
+    },
+    "11111EE1xx1EEE1EEEE": {
+      "boundaries": [],
+      "probe_max_error": 5.188125693500467e-07
+    },
+    "111x111E11EEEEE1EEE": {
+      "boundaries": [],
+      "probe_max_error": 8.178357937538294e-07
+    },
+    "11111E1EExx1EEE1EEE": {
+      "boundaries": [],
+      "probe_max_error": 2.567809369580232e-07
+    },
+    "111Ex111Ex1EEE1EEEE": {
+      "boundaries": [
+        15.154262241479262
+      ],
+      "probe_max_error": 3.1865080218906883e-07
+    },
+    "111E1x1EE1x1EE1EEEE": {
+      "boundaries": [],
+      "probe_max_error": 3.681475688743774e-07
+    },
+    "111E1xx1EEE11EE1EEE": {
+      "boundaries": [],
+      "probe_max_error": 4.14523054992344e-06
+    },
+    "111E111E1EEx1EE1EEE": {
+      "boundaries": [
+        -14.154262241479262
+      ],
+      "probe_max_error": 2.444754749753031e-07
+    },
+    "11xx1EEE111E11EEEEE": {
+      "boundaries": [],
+      "probe_max_error": 7.0619380299064e-07
+    },
+    "11xx1EEE1xx1EEE1EEE": {
+      "boundaries": [],
+      "probe_max_error": 3.6616610277206973e-07
+    },
+    "1111Ex1EEE1E111EEEE": {
+      "boundaries": [
+        15.154262241479262
+      ],
+      "probe_max_error": 7.405634518953264e-07
+    },
+    "111111EE11EEEEx1EEE": {
+      "boundaries": [
+        12.652930783282352
+      ],
+      "probe_max_error": 2.9008475133096567e-07
+    },
+    "11111E11EEE1EEx1EEE": {
+      "boundaries": [
+        14.154262241479262
+      ],
+      "probe_max_error": 3.8519597622688195e-07
+    },
+    "1111EE11E11EEEx1EEE": {
+      "boundaries": [
+        18.632842091666667
+      ],
+      "probe_max_error": 3.0027998532133893e-07
+    },
+    "1111EE11Ex1EEE11EEE": {
+      "boundaries": [
+        -248.57987102804373,
+        15.154262241479262
+      ],
+      "probe_max_error": 4.862240854386357e-07
+    },
+    "1111E11EEE1E1Ex1EEE": {
+      "boundaries": [
+        18.490838543643545
+      ],
+      "probe_max_error": 1.1363285130627787e-06
+    },
+    "11x111E11EEEEE1E1EE": {
+      "boundaries": [],
+      "probe_max_error": 4.294400718141134e-06
+    },
+    "11E11E11Ex1EEE11EEE": {
+      "boundaries": [
+        15.154262241479262
+      ],
+      "probe_max_error": 1.178487179842591e-06
+    },
+    "11E11E11Ex1EEEx1EEE": {
+      "boundaries": [
+        15.154262241479262
+      ],
+      "probe_max_error": 1.0838509520993966e-06
+    },
+    "111EEx111E1E1EE1EEE": {
+      "boundaries": [],
+      "probe_max_error": 6.61848379657215e-07
+    },
+    "111Ex1EEE11Exx1EEEE": {
+      "boundaries": [
+        15.154262241479262
+      ],
+      "probe_max_error": 8.268349629414473e-07
+    },
+    "111Exx1EEEE11Ex1EEE": {
+      "boundaries": [
+        15.154262241479262
+      ],
+      "probe_max_error": 8.3680918394613e-07
+    },
+    "111Exx1EEEE1Exx1EEE": {
+      "boundaries": [],
+      "probe_max_error": 4.006651019849983e-06
+    },
+    "1x111E111EEEEEE11EE": {
+      "boundaries": [],
+      "probe_max_error": 1.1122168972477198e-06
+    },
+    "1x111E11EE1EE1EEE1E": {
+      "boundaries": [],
+      "probe_max_error": 3.035954150298892e-07
+    },
+    "1111EE11E1EEx1EEE1E": {
+      "boundaries": [
+        17.40329743982172
+      ],
+      "probe_max_error": 9.75867527897023e-07
+    },
+    "1111Ex1EEE1E1E1EE1E": {
+      "boundaries": [
+        15.154262241479262
+      ],
+      "probe_max_error": 7.641122730106531e-07
+    },
+    "111Exx1EEEExx1EEE1E": {
+      "boundaries": [],
+      "probe_max_error": 6.878096998619299e-07
+    },
+    "1x111E1E1EE1EEE1E1E": {
+      "boundaries": [],
+      "probe_max_error": 8.692128981024894e-07
+    },
+    "111E1xx1EEE1EEE1E1E": {
+      "boundaries": [],
+      "probe_max_error": 8.293955375826556e-07
+    },
+    "1xx1EEE11E1E1EE1E1E": {
+      "boundaries": [],
+      "probe_max_error": 1.848184800223862e-05
+    },
+    "111E1E1EExx1EEE1E1E": {
+      "boundaries": [],
+      "probe_max_error": 3.213867239004742e-07
+    },
+    "1111x111E11EEEEE1EEEE": {
+      "boundaries": [
+        15.154261537717463
+      ],
+      "probe_max_error": 4.120170098431686e-07
+    },
+    "111111E1EExx1EEE1EEEE": {
+      "boundaries": [],
+      "probe_max_error": 4.4459159687093575e-07
+    },
+    "111x111E111EEEEEE1EEE": {
+      "boundaries": [],
+      "probe_max_error": 3.4558091410730185e-07
+    },
+    "111x111E11E1EEEEE1EEE": {
+      "boundaries": [],
+      "probe_max_error": 8.477824469110828e-07
+    },
+    "111xx1EEE11E1E1EE1EEE": {
+      "boundaries": [],
+      "probe_max_error": 1.3629796780101344e-06
+    },
+    "11111E11EEExx1EEE1EEE": {
+      "boundaries": [],
+      "probe_max_error": 2.34309644131514e-07
+    },
+    "11111Ex1EEExx1EEE1EEE": {
+      "boundaries": [
+        15.154262241479262
+      ],
+      "probe_max_error": 2.489897021895615e-07
+    },
+    "11111E1E1EExx1EEE1EEE": {
+      "boundaries": [],
+      "probe_max_error": 2.718366123311e-07
+    },
+    "111Ex111111EEEE1EEEEE": {
+      "boundaries": [
+        15.154262175642106
+      ],
+      "probe_max_error": 2.8068178758999807e-07
+    },
+    "111Ex111E1E1EE1E1EEEE": {
+      "boundaries": [
+        -12.435980413004952,
+        15.154262241480303
+      ],
+      "probe_max_error": 5.047006158775957e-06
+    },
+    "111E1x1EE111E11EEEEEE": {
+      "boundaries": [
+        -12.435979709258419
+      ],
+      "probe_max_error": 3.630161717893543e-07
+    },
+    "111E1x1EE1xx1EEE1EEEE": {
+      "boundaries": [],
+      "probe_max_error": 3.709434606147255e-07
+    },
+    "111E1111EEx1EE1EE1EEE": {
+      "boundaries": [
+        18.0109219377811
+      ],
+      "probe_max_error": 2.579575855143901e-07
+    },
+    "111E11xx1EEE1E1EE1EEE": {
+      "boundaries": [],
+      "probe_max_error": 2.2953551948035056e-07
+    },
+    "111E111EE1x1EE1EE1EEE": {
+      "boundaries": [
+        12.297602545177426
+      ],
+      "probe_max_error": 1.9819800112230723e-07
+    },
+    "111E1xx1EEE111EEE1EEE": {
+      "boundaries": [],
+      "probe_max_error": 1.1261916796456717e-05
+    },
+    "111E111E11EEEx1EE1EEE": {
+      "boundaries": [
+        -14.08361214450215
+      ],
+      "probe_max_error": 2.457604368899524e-07
+    },
+    "111E111Ex1EEEx1EE1EEE": {
+      "boundaries": [
+        15.154262241479262
+      ],
+      "probe_max_error": 2.7428118487549114e-07
+    },
+    "111E111E1E1EEx1EE1EEE": {
+      "boundaries": [
+        -15.154258268444824
+      ],
+      "probe_max_error": 2.156819243204211e-07
+    },
+    "11xx1EEE111E111EEEEEE": {
+      "boundaries": [],
+      "probe_max_error": 2.488605748141026e-07
+    },
+    "11xx1EEE111E11E1EEEEE": {
+      "boundaries": [],
+      "probe_max_error": 4.062023770678991e-07
+    },
+    "11xx1EEE11111EEE1EEEE": {
+      "boundaries": [],
+      "probe_max_error": 3.114993498698482e-07
+    },
+    "111111EEEE1xx1EEE1EEE": {
+      "boundaries": [],
+      "probe_max_error": 2.158667178342455e-07
+    },
+    "1111EExx1EEE1x1EE1EEE": {
+      "boundaries": [],
+      "probe_max_error": 8.552579067178101e-07
+    },
+    "1111EE11E1EE1x1EE1EEE": {
+      "boundaries": [
+        -14.685015611362676
+      ],
+      "probe_max_error": 8.09438413407193e-07
+    },
+    "1111Ex1EEE1E1111EEEEE": {
+      "boundaries": [
+        15.154262241479262
+      ],
+      "probe_max_error": 7.681052285324341e-07
+    },
+    "111111EEEx1EEE111EEEE": {
+      "boundaries": [
+        -19.1753376389464,
+        8.819427634330278
+      ],
+      "probe_max_error": 1.555335782832401e-06
+    },
+    "11111Ex1EEE1EE111EEEE": {
+      "boundaries": [
+        14.612937386866344,
+        15.154262241479262
+      ],
+      "probe_max_error": 3.1845792536344675e-07
+    },
+    "11111Ex1EEE1EE11E1EEE": {
+      "boundaries": [
+        12.435980413020218,
+        15.154262241479262
+      ],
+      "probe_max_error": 5.080658502798485e-07
+    },
+    "1111EE11Ex1EEE111EEEE": {
+      "boundaries": [
+        -472.04696456734655,
+        15.154262241479262
+      ],
+      "probe_max_error": 4.3705670993432477e-07
+    },
+    "1111EE11Ex1EEExx1EEEE": {
+      "boundaries": [
+        15.154262241479262
+      ],
+      "probe_max_error": 5.119644268525292e-07
+    },
+    "1111EE11Ex1EEE11E1EEE": {
+      "boundaries": [
+        -81.86810332354756,
+        15.154262241479262
+      ],
+      "probe_max_error": 5.572073953352685e-07
+    },
+    "1111111E11EEEEEEx1EEE": {
+      "boundaries": [
+        14.69294894450131
+      ],
+      "probe_max_error": 6.23856479808893e-07
+    },
+    "111111EE111EEEEEx1EEE": {
+      "boundaries": [
+        13.74981386524379
+      ],
+      "probe_max_error": 3.399466539377727e-07
+    },
+    "111111EE11E1EEEEx1EEE": {
+      "boundaries": [
+        9.081865312690166
+      ],
+      "probe_max_error": 8.496759340559379e-07
+    },
+    "11111111EEEE1EEEx1EEE": {
+      "boundaries": [
+        19.480288521634947
+      ],
+      "probe_max_error": 1.6432127125654006e-07
+    },
+    "111111EEExx1EEEE11EEE": {
+      "boundaries": [],
+      "probe_max_error": 1.8691734160469764e-06
+    },
+    "11111Ex1EEE1E1EE11EEE": {
+      "boundaries": [
+        9.579320716718382,
+        15.154262241479262
+      ],
+      "probe_max_error": 1.126106943694083e-06
+    },
+    "11111E1E1EE1E1EEx1EEE": {
+      "boundaries": [
+        15.154202033193087
+      ],
+      "probe_max_error": 3.8627023268844596e-07
+    },
+    "1111EE11E111EEEEx1EEE": {
+      "boundaries": [
+        18.047989003672807
+      ],
+      "probe_max_error": 5.963640394845982e-07
+    },
+    "11111EE11EEE11EEx1EEE": {
+      "boundaries": [
+        10.09913104805898
+      ],
+      "probe_max_error": 1.0777447747578606e-06
+    },
+    "111111E11EEEEE1Ex1EEE": {
+      "boundaries": [
+        16.526768920673998
+      ],
+      "probe_max_error": 1.1387994747202868e-06
+    },
+    "1111E1x1EE1EEE1E11EEE": {
+      "boundaries": [
+        -12.435980413020218
+      ],
+      "probe_max_error": 1.3693850293705623e-06
+    },
+    "1111Ex1EEE11EE1E11EEE": {
+      "boundaries": [
+        15.154262241479262
+      ],
+      "probe_max_error": 1.8519453544030284e-06
+    },
+    "1111E111EEEE1E1Ex1EEE": {
+      "boundaries": [
+        16.79139941208497
+      ],
+      "probe_max_error": 5.037671826357837e-07
+    },
+    "1111E1E1EE1E1E1Ex1EEE": {
+      "boundaries": [
+        15.154425906428628
+      ],
+      "probe_max_error": 3.2325421139844934e-07
+    },
+    "11111Ex1EEE111EEEE1EE": {
+      "boundaries": [
+        -12.840503031797414,
+        15.154262241479262
+      ],
+      "probe_max_error": 1.292236663896773e-06
+    },
+    "11111EE11Ex1EEEE1E1EE": {
+      "boundaries": [
+        -248.57987102804373,
+        15.154262241479262
+      ],
+      "probe_max_error": 1.2237133257819721e-06
+    },
+    "11E11E11Ex1EEE111EEEE": {
+      "boundaries": [
+        15.154262241479262
+      ],
+      "probe_max_error": 1.1436746945037157e-06
+    },
+    "11E11E11Ex1EEExx1EEEE": {
+      "boundaries": [
+        15.154262241479262
+      ],
+      "probe_max_error": 1.1960094337126748e-06
+    },
+    "11E11E11Ex1EEE11E1EEE": {
+      "boundaries": [
+        15.154262241479262
+      ],
+      "probe_max_error": 1.2028480362857863e-06
+    },
+    "111EEx111E11EE1EE1EEE": {
+      "boundaries": [],
+      "probe_max_error": 6.570052244470048e-07
+    },
+    "111Ex1EEE11E11Ex1EEEE": {
+      "boundaries": [
+        15.154262241479262
+      ],
+      "probe_max_error": 7.143329918690711e-07
+    },
+    "111Ex1EEE1111EEEx1EEE": {
+      "boundaries": [
+        8.819427634330278,
+        15.154262241479262
+      ],
+      "probe_max_error": 1.7584125140412965e-06
+    },
+    "1x111E11EEEEE11Ex1EEE": {
+      "boundaries": [
+        15.154262241479262
+      ],
+      "probe_max_error": 4.188109962388609e-06
+    },
+    "111E11Ex1EEEE11Ex1EEE": {
+      "boundaries": [
+        15.154262241479262
+      ],
+      "probe_max_error": 4.968571984953485e-07
+    },
+    "1111EE1Ex1EEE11Ex1EEE": {
+      "boundaries": [
+        15.154262241479262,
+        263.734133269523
+      ],
+      "probe_max_error": 4.283261536563998e-07
+    },
+    "111Exx1EEE1EE11Ex1EEE": {
+      "boundaries": [
+        15.154262241479262
+      ],
+      "probe_max_error": 4.199055232412263e-07
+    },
+    "111E1EExx1EEE11Ex1EEE": {
+      "boundaries": [
+        15.154262241479262
+      ],
+      "probe_max_error": 4.5827786188112896e-07
+    },
+    "111Ex1EEE11EE11Ex1EEE": {
+      "boundaries": [
+        15.154262241479262
+      ],
+      "probe_max_error": 1.8838478932359237e-06
+    },
+    "111Ex1EEE111EEExx1EEE": {
+      "boundaries": [
+        15.154262241479262
+      ],
+      "probe_max_error": 2.8720826330541627e-06
+    },
+    "1x111E111EEE1EE1EEE1E": {
+      "boundaries": [],
+      "probe_max_error": 2.7632015897616213e-07
+    },
+    "1x111Exx1EEE1EE1EEE1E": {
+      "boundaries": [],
+      "probe_max_error": 4.1879971757197154e-07
+    },
+    "1x111E11E1EE1EE1EEE1E": {
+      "boundaries": [],
+      "probe_max_error": 3.710497653575118e-07
+    },
+    "1x1111EEx1EE1EE1EEE1E": {
+      "boundaries": [],
+      "probe_max_error": 6.721846670387777e-07
+    },
+    "1x11111EEE1E1EE1EEE1E": {
+      "boundaries": [],
+      "probe_max_error": 5.360841575097197e-07
+    },
+    "1x111EE11E1E1EE1EEE1E": {
+      "boundaries": [],
+      "probe_max_error": 3.9691587039314413e-07
+    },
+    "111Ex111Ex1EEE1EEEE1E": {
+      "boundaries": [
+        15.154262241479262
+      ],
+      "probe_max_error": 6.344745266950724e-07
+    },
+    "111E1x1EE1x1EE1EEEE1E": {
+      "boundaries": [],
+      "probe_max_error": 1.2748348909852325e-06
+    },
+    "111E111E1EEx1EE1EEE1E": {
+      "boundaries": [
+        -14.154262241479262
+      ],
+      "probe_max_error": 6.31272236262248e-07
+    },
+    "11x1EE111E1E1EE1EEE1E": {
+      "boundaries": [],
+      "probe_max_error": 2.821821749598996e-07
+    },
+    "11111EEE1xx1EEE1EEE1E": {
+      "boundaries": [],
+      "probe_max_error": 4.525941035282699e-07
+    },
+    "1111EEx1EE1x1EE1EEE1E": {
+      "boundaries": [],
+      "probe_max_error": 7.48665967886808e-07
+    },
+    "111111EE11EEEEx1EEE1E": {
+      "boundaries": [
+        12.652930783282352
+      ],
+      "probe_max_error": 1.0340819986964789e-06
+    },
+    "11111E11EEE1EEx1EEE1E": {
+      "boundaries": [
+        14.154262241479262
+      ],
+      "probe_max_error": 9.309960771197723e-07
+    },
+    "1111EE1x1EE1EEx1EEE1E": {
+      "boundaries": [],
+      "probe_max_error": 6.577061593127098e-07
+    },
+    "1111Ex1EEE1E1E11EEE1E": {
+      "boundaries": [
+        15.154262241479262
+      ],
+      "probe_max_error": 9.630033641627733e-07
+    },
+    "1111Ex1EEE1E1Ex1EEE1E": {
+      "boundaries": [
+        15.154262241479262
+      ],
+      "probe_max_error": 7.510313985159556e-07
+    },
+    "1xx1EEE11E11EEx1EEE1E": {
+      "boundaries": [],
+      "probe_max_error": 1.6085406956634074e-05
+    },
+    "1xx1EEE11Exx1EEE1EE1E": {
+      "boundaries": [],
+      "probe_max_error": 6.382989043984821e-06
+    },
+    "111E11Ex1EEEExx1EEE1E": {
+      "boundaries": [
+        15.154262241479262
+      ],
+      "probe_max_error": 9.806586858118749e-07
+    },
+    "111E1x1EE1EEExx1EEE1E": {
+      "boundaries": [
+        -12.435980413020218
+      ],
+      "probe_max_error": 4.616156445091946e-06
+    },
+    "1111EE1Ex1EEExx1EEE1E": {
+      "boundaries": [
+        263.734133269523
+      ],
+      "probe_max_error": 1.885191391881591e-07
+    },
+    "11E11E1Ex1EEExx1EEE1E": {
+      "boundaries": [],
+      "probe_max_error": 7.447178163033641e-07
+    },
+    "111E1EExx1EEE11E1EE1E": {
+      "boundaries": [],
+      "probe_max_error": 3.983289962317116e-07
+    },
+    "111Ex1EEE11EExx1EEE1E": {
+      "boundaries": [
+        15.154262241479262
+      ],
+      "probe_max_error": 7.258256045084011e-07
+    },
+    "1x111E11EE1EE1EEE1E1E": {
+      "boundaries": [],
+      "probe_max_error": 1.0725546637502248e-06
+    },
+    "1111EE11Ex1EEE1EE1E1E": {
+      "boundaries": [
+        15.154262241479262
+      ],
+      "probe_max_error": 1.7403844179142425e-06
+    },
+    "1xx1EEE11E1Ex1EEE1E1E": {
+      "boundaries": [],
+      "probe_max_error": 1.8409129740604158e-05
+    },
+    "111E11EE1EExx1EEE1E1E": {
+      "boundaries": [],
+      "probe_max_error": 3.3628122153572804e-07
+    },
+    "1111EE1E1EExx1EEE1E1E": {
+      "boundaries": [],
+      "probe_max_error": 4.523935337452656e-07
+    }
+  },
+  "rejected": {
+    "1x11E11E1E11EEEEE1E": "non-finite EML value at instruction 4 of K=19. Check log domains and input scale, try float64 or fuse=True",
+    "1111E11Exx1EEE11EEEEE": "non-finite EML value at instruction 6 of K=21. Check log domains and input scale, try float64 or fuse=True",
+    "111EEx11E11E1E11EEEEE": "non-finite EML value at instruction 5 of K=21. Check log domains and input scale, try float64 or fuse=True",
+    "1x11E11E1E111EEEEEE1E": "non-finite EML value at instruction 5 of K=21. Check log domains and input scale, try float64 or fuse=True",
+    "1x11E11E1E11E1EEEEE1E": "unstable fp32 value or derivative",
+    "1x11E11E1E11EEEEE1E1E": "non-finite EML value at instruction 4 of K=21. Check log domains and input scale, try float64 or fuse=True"
+  }
+}

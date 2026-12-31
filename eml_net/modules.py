@@ -42,6 +42,15 @@ class LogBump(nn.Module):
         return math.e / (x.exp() - x) - (math.exp(math.e) - x).log()
 
 
+class LogGap(nn.Module):
+    """The character search winner. The offset is implied by its EML tree."""
+
+    offset = -math.log(math.e - math.log(math.exp(math.e) - math.e)) / math.exp(math.e)
+
+    def forward(self, x: Tensor) -> Tensor:
+        return -((x.exp() - x).reciprocal() + self.offset).log()
+
+
 class EMLLinear(nn.Module):
     """Use a trainable weight bank, elementwise EML products and a balanced sum."""
 
@@ -79,6 +88,7 @@ _ACTIVATIONS = {
     AffineBump: formulas.AFFINE_BUMP,
     NegAffineBump: formulas.NEG_AFFINE_BUMP,
     LogBump: formulas.LOG_BUMP,
+    LogGap: formulas.LOG_GAP,
     nn.SiLU: formulas.SILU,
 }
 

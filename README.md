@@ -8,6 +8,16 @@ Convert a trained PyTorch classifier to these trees with its weights intact, or 
 
 **First experiment.** On five splits of handwritten digits, conversion preserved every one of 1,800 test predictions. Training a separate EML network from scratch reached 96.5% mean accuracy, the same as the Tanh baseline. The literal interpreter was much slower. [Measurements and limitations](#digits-experiment) · [Инструкция на русском](README.ru.md)
 
+## Character transformer
+
+[The language experiment](benchmarks/language/README.md) searches for feed-forward activations inside a two-block causal transformer. LogGap, the selected 21-token tree, achieved 3.0255 test bits per character on Tiny Shakespeare averaged over three starts. GELU reached 3.0443 and the earlier Digits activation AffineBump reached 3.0136. Lower is better. Compact LogGap inference was slower than GELU on this CPU. Open [the offline report](benchmarks/language/index.html) locally to compare runs.
+
+```sh
+# After installation from the instructions below
+python -m eml_net.language
+python -m eml_net.lm_profile
+```
+
 ## Search for an activation
 
 [The search experiment](benchmarks/README.md) screened 351 candidate trees and ranked them by held-out validation loss. Across five outer folds it selected a shifted, scaled Bump or its reflection. The pooled accuracy was 96.52% compared with 96.30% for Bump. A second search excluded that family and selected LogBump. [Download the interactive report](https://raw.githubusercontent.com/MHunterG/eml-net/main/benchmarks/report.html) or open `benchmarks/report.html` locally.
@@ -53,7 +63,7 @@ with torch.no_grad():
     torch.testing.assert_close(restored(x), model(x))
 ```
 
-`convert` makes an independent copy. It preserves state-dict keys, tied parameters and training flags. Supported modules are plain `nn.Sequential`, `nn.Linear`, `nn.Flatten`, `nn.Identity`, `nn.Tanh`, `nn.Sigmoid`, out-of-place `nn.SiLU`, the four Bump variants and `EMLTree`. Unknown modules raise an error. Use plain modules without hooks or custom forward logic. The converter does not trace arbitrary Python models. `to_torch` recognizes only the built-in formulas.
+`convert` makes an independent copy. It preserves state-dict keys, tied parameters and training flags. Supported modules are plain `nn.Sequential`, `nn.Linear`, `nn.Flatten`, `nn.Identity`, `nn.Tanh`, `nn.Sigmoid`, out-of-place `nn.SiLU`, the four Bump variants, `LogGap` and `EMLTree`. Unknown modules raise an error. Use plain modules without hooks or custom forward logic. The converter does not trace arbitrary Python models. `to_torch` recognizes only the built-in formulas.
 
 ## Train in EML
 
@@ -119,7 +129,7 @@ Load any unary or binary candidate with `EMLTree.from_dense_k("run.json", index=
 
 ## Verify the formulas in Lean
 
-[Net.lean](formal/Net.lean) imports the strict real evaluator through NEMS. Its nine scalar theorems cover shifted addition, multiplication, four Bump variants, sigmoid, tanh and SiLU. LogBump requires x < exp(e). [check.py](formal/check.py) reads the actual Python words, parses each into an ordered syntax tree with NEMS and asks Lean to check structural equality and the node count for each theorem.
+[Net.lean](formal/Net.lean) imports the strict real evaluator through NEMS. Its ten scalar theorems cover shifted addition, multiplication, four Bump variants, LogGap, sigmoid, tanh and SiLU. LogBump requires x < exp(e). [check.py](formal/check.py) reads the actual Python words, parses each into an ordered syntax tree with NEMS and asks Lean to check structural equality and the node count for each theorem.
 
 ```sh
 # Only needed once per NEMS checkout. Downloads Lean and Mathlib.
@@ -127,9 +137,9 @@ make -C ../nems lean
 python formal/check.py ../nems
 ```
 
-| Template | ADD | MUL | BUMP | AFFINE_BUMP | NEG_AFFINE_BUMP | LOG_BUMP | SIGMOID | TANH | SILU |
-|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
-| Expanded K | 83 | 147 | 15 | 21 | 21 | 21 | 97 | 377 | 915 |
+| Template | ADD | MUL | BUMP | AFFINE_BUMP | NEG_AFFINE_BUMP | LOG_BUMP | LOG_GAP | SIGMOID | TANH | SILU |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| Expanded K | 83 | 147 | 15 | 21 | 21 | 21 | 21 | 97 | 377 | 915 |
 
 These are explicit constructions. Minimal lengths remain unknown here. The proofs concern mathematical real arithmetic. PyTorch execution, gradients, control flow and floating-point roundoff are tested separately.
 

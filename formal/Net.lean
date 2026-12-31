@@ -28,6 +28,29 @@ def affineBump (a : T) := F1b one (E (scaledArg a))
 def negAffineBump (a : T) := F1b (scaledArg a) const_e
 def logBump (a : T) := eml (eml const_0 (F1b a a)) (F1b const_e a)
 
+def logGap (a : T) := eml one (eml (eml one (F1b a a))
+    (eml one (F1b const_e const_e)))
+
+noncomputable def inner := exp 1 - log (exp (exp 1) - exp 1)
+noncomputable def offset := -log inner / exp (exp 1)
+
+theorem inner_bounds : 0 < inner ∧ inner < 1 := by
+  have he : 2 < exp 1 := by linarith [exp_one_gt_d9]
+  have hp := exp_sub_self_pos (exp 1)
+  unfold inner
+  constructor
+  · have hl := (log_lt_iff_lt_exp hp).2 (show exp (exp 1) - exp 1 < exp (exp 1) by linarith)
+    linarith
+  · have hl : exp (exp 1 - 1) < exp (exp 1) - exp 1 := by
+      rw [exp_sub, div_lt_iff₀ (exp_pos 1)]
+      have hs := Nems.R.shift_gt
+      unfold Nems.R.shift at hs
+      nlinarith
+    linarith [(lt_log_iff_exp_lt hp).2 hl]
+
+theorem offset_pos : 0 < offset :=
+  div_pos (neg_pos.mpr (log_neg inner_bounds.1 inner_bounds.2)) (exp_pos _)
+
 section
 variable {V : T → ℝ → Prop} (h : StrictVal V) {a b : T} {u v : ℝ}
 include h
@@ -107,6 +130,25 @@ theorem logBump_ok (ha : V a u) (hu : u < exp (exp 1)) :
   refine val_congr (h.eml (h.eml (val_const_0 h) (val_F1b h ha ha) hg)
     (val_F1b h (val_const_e h) ha) (sub_pos.mpr hu)) ?_
   rw [exp_zero, exp_sub, exp_log hg]
+
+theorem logGap_ok (ha : V a u) :
+    V (logGap a) (-log (1 / (exp u - u) + offset)) := by
+  have hg := exp_sub_self_pos u
+  have hx := h.eml h.one (val_F1b h ha ha) hg
+  have hc : V (eml one (F1b const_e const_e)) inner :=
+    h.eml h.one (val_F1b h (val_const_e h) (val_const_e h)) (exp_sub_self_pos _)
+  have ht := h.eml hx hc inner_bounds.1
+  have eq : exp (exp 1 - log (exp u - u)) - log inner =
+      exp (exp 1) * (1 / (exp u - u) + offset) := by
+    rw [exp_sub, exp_log hg]
+    unfold offset
+    field_simp
+    ring
+  rw [eq] at ht
+  have pos := add_pos (one_div_pos.mpr hg) offset_pos
+  refine val_congr (h.eml h.one ht (mul_pos (exp_pos _) pos)) ?_
+  rw [log_mul (exp_pos _).ne' pos.ne', log_exp]
+  ring
 end
 
 variable (ρ : Fin 2 → ℝ)
@@ -126,6 +168,9 @@ theorem NEG_AFFINE_BUMP : evalR (negAffineBump x) ρ =
 theorem LOG_BUMP (h : ρ 0 < exp (exp 1)) : evalR (logBump x) ρ =
     some (exp 1 / (exp (ρ 0) - ρ 0) - log (exp (exp 1) - ρ 0)) :=
   logBump_ok (strictVal_evalR ρ) (evalR_var 0) h
+theorem LOG_GAP : evalR (logGap x) ρ =
+    some (-log (1 / (exp (ρ 0) - ρ 0) + offset)) :=
+  logGap_ok (strictVal_evalR ρ) (evalR_var 0)
 theorem SIGMOID : evalR (sig x) ρ = some (1 / (1 + exp (-(ρ 0)))) :=
   sig_ok (strictVal_evalR ρ) (evalR_var 0)
 theorem TANH : evalR (hyperbolic x) ρ = some (Real.tanh (ρ 0)) :=

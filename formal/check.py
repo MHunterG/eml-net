@@ -14,6 +14,7 @@ TERMS = {
     "AFFINE_BUMP": "affineBump x",
     "NEG_AFFINE_BUMP": "negAffineBump x",
     "LOG_BUMP": "logBump x",
+    "LOG_GAP": "logGap x",
     "SIGMOID": "sig x",
     "TANH": "hyperbolic x",
     "SILU": "prod x (sig x)",

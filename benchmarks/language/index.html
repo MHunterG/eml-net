@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="ru">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>EML Net · Следующий символ</title>
+<style>
+*{box-sizing:border-box}
+:root{--ink:#172838;--dim:#516779;--line:#d5dfe6;--teal:#007267;--gold:#ab4d14}
+body{margin:0;background:#f1f5f7;color:var(--ink);font:15px/1.5 system-ui,sans-serif;font-variant-numeric:tabular-nums}
+main{width:min(1100px,94%);margin:28px auto 44px}
+header,.row{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+header{font-weight:650;letter-spacing:1.6px;font-size:12px;color:var(--teal);border-bottom:1px solid var(--line);padding-bottom:14px}
+h1,h2,p{margin:0}
+h1{font-size:clamp(28px,4vw,40px);margin-top:16px;letter-spacing:-.04em}
+h2{font-size:19px;letter-spacing:-.02em}
+p,small{color:var(--dim);font-size:14px}
+button,select{border:1px solid var(--line);background:white;border-radius:8px;font:inherit;color:inherit;padding:8px 14px;cursor:pointer}
+button[aria-pressed=true]{color:white;background:var(--teal);border-color:var(--teal)}
+button:hover,select:hover{border-color:var(--teal)}
+nav{display:flex;gap:7px;flex-wrap:wrap;margin:23px 0 16px}
+.grid{display:grid;grid-template-columns:1.08fr 1fr;gap:16px}
+section{min-width:0;background:white;border:1px solid var(--line);border-radius:16px;padding:20px}
+#curve{width:100%;height:auto;display:block;margin:10px 0 0}
+#f,#g{color:var(--teal);font-weight:600}
+#g{color:var(--gold)}
+input{width:100%;accent-color:var(--teal);margin:14px 0}
+select{font-size:13px;padding:5px 9px}
+table{width:100%;font-size:14px;border-collapse:collapse;margin:15px 0}
+th,td{text-align:right;border-bottom:1px solid #e8edef;padding:9px 5px}
+th{font-size:12px;color:var(--dim);font-weight:550;line-height:1.3}
+th:first-child,td:first-child{text-align:left}
+.active{color:var(--teal);background:#e2f6f1;font-weight:650}
+.speed{margin-top:16px}
+.note{margin-top:9px;font-size:13px}
+#timing{margin:15px 0;display:grid;grid-template-columns:minmax(160px,24%) 1fr 62px;gap:8px;align-items:center}
+.bar{background:#e4edf0;border-radius:3px;height:12px}
+.bar>div{background:var(--teal);height:100%;border-radius:3px}
+@media(max-width:850px){.grid{grid-template-columns:1fr}section{padding:14px}main{margin-top:16px}}
+@media(max-width:520px){header{font-size:10px;letter-spacing:1px}nav button{font-size:13px;padding:8px 10px}table{font-size:13px}th,td{padding:8px 3px}#timing{font-size:12px;grid-template-columns:128px 1fr 45px}.row{font-size:13px;gap:7px}}
+</style>
+<main>
+<header><span>EML NET &nbsp; / &nbsp; TINY SHAKESPEARE</span><span>2 БЛОКА &nbsp; · &nbsp; 4 ГОЛОВЫ &nbsp; · &nbsp; 46 625 ПАРАМЕТРОВ</span></header>
+<h1>Предсказание следующего символа</h1>
+<p>Трансформер видит до 48 символов текста. В обоих блоках меняется только активация между полносвязными слоями.</p>
+<nav><button data-source="runs">Основной опыт</button><button data-source="extra">Повтор с прямыми формулами</button></nav>
+<div class="grid">
+<section>
+<div class="row"><h2>Качество на тесте</h2><select id="seed" aria-label="Инициализация"></select></div>
+<table><thead><tr><th>Активация</th><th>Бит/символ ↓</th><th>Точность ↑</th><th>Обучение, с</th></tr></thead><tbody id="results"></tbody></table>
+<p id="info"></p>
+<p class="note">Один тестовый отрывок, 55 769 предсказаний на запуск. В сводке качество усреднено по трём запускам, для времени взята медиана. Меньше бит на символ означает более точное предсказание вероятностей.</p>
+</section>
+<section>
+<div class="row"><h2>Как реагирует нейрон</h2><small>−6 ≤ x ≤ 6</small></div>
+<svg id="curve" role="img" aria-label="Кривые LogGap и AffineBump" viewBox="0 0 480 212"></svg>
+<div class="row"><span id="at"></span><span id="f"></span><span id="g"></span></div>
+<input id="x" type="range" min="-6" max="6" step=".05" value="0" aria-label="Вход нейрона">
+<p>Поиск выбрал LogGap. Формула AffineBump пришла из эксперимента на цифрах. Обе определены на всей вещественной оси.</p>
+</section>
+</div>
+<section class="speed">
+<h2>Время прямого прохода на M1</h2>
+<p>8 последовательностей по 48 символов, один поток CPU, float32. Медиана в миллисекундах.</p>
+<div id="timing"></div>
+<p class="note">Для четырёх вариантов LogGap взяты одни и те же веса. При переходе от полного дерева активации к прямой формуле совпали все 167 307 ответов. Измерена обработка готового блока входов. Время поочерёдной генерации символов не замерялось.</p>
+</section>
+</main>
+<script>
+const data=/*LANGUAGE_DATA*/{"runs": [{"name": "selected", "seed": 42, "validation": {"loss": 2.092391289501672, "bpc": 3.018682536963326, "perplexity": 8.104271671341602, "accuracy": 0.3788126019831806}, "test": {"loss": 2.1208538459058657, "bpc": 3.059745325938678, "perplexity": 8.338254033106981, "accuracy": 0.37081532751170004}, "train_s": 7.097437417134643}, {"name": "GELU", "seed": 42, "validation": {"loss": 2.099123173163238, "bpc": 3.0283945921377082, "perplexity": 8.159012733896471, "accuracy": 0.3733974071616848}, "test": {"loss": 2.1288780531564915, "bpc": 3.0713218099462214, "perplexity": 8.405431072371103, "accuracy": 0.36968566766483174}, "train_s": 6.205211208201945}, {"name": "SiLU", "seed": 42, "validation": {"loss": 2.1040886051288994, "bpc": 3.0355581962104394, "perplexity": 8.199626505547515, "accuracy": 0.37486775807348166}, "test": {"loss": 2.1349209768685897, "bpc": 3.080039906018136, "perplexity": 8.456378230969074, "accuracy": 0.36886083666553104}, "train_s": 5.48013687459752}, {"name": "ReLU", "seed": 42, "validation": {"loss": 2.109980823913781, "bpc": 3.044058871031221, "perplexity": 8.248083117157153, "accuracy": 0.37212429844537287}, "test": {"loss": 2.135476442865884, "bpc": 3.080841274057815, "perplexity": 8.461076766354152, "accuracy": 0.3646111639082644}, "train_s": 5.69208495831117}, {"name": "Bump", "seed": 42, "validation": {"loss": 2.1852605737243835, "bpc": 3.1526645927623393, "perplexity": 8.892965524634914, "accuracy": 0.35792286037045673}, "test": {"loss": 2.20261956687407, "bpc": 3.177708326094217, "perplexity": 9.048686118302328, "accuracy": 0.35299180548333303}, "train_s": 7.715816082898527}, {"name": "AffineBump", "seed": 42, "validation": {"loss": 2.088790850051174, "bpc": 3.013488200823071, "perplexity": 8.075145197415702, "accuracy": 0.3807670928293496}, "test": {"loss": 2.1126622469840015, "bpc": 3.0479273467971533, "perplexity": 8.270229396014754, "accuracy": 0.37610500457243273}, "train_s": 8.595373750198632}, {"name": "LogBump", "seed": 42, "validation": {"loss": 2.091627253978885, "bpc": 3.0175802667035376, "perplexity": 8.098082084731498, "accuracy": 0.3792429485915114}, "test": {"loss": 2.1117230996947227, "bpc": 3.0465724436602466, "perplexity": 8.262466078515667, "accuracy": 0.37450913589987267}, "train_s": 8.30829658312723}, {"name": "GELU", "seed": 43, "validation": {"loss": 2.0818624629330365, "bpc": 3.003492651086375, "perplexity": 8.019390832394157, "accuracy": 0.3828471014362818}, "test": {"loss": 2.1057417320866123, "bpc": 3.037943154274292, "perplexity": 8.213192739430971, "accuracy": 0.375477415768617}, "train_s": 7.2280954997986555}, {"name": "SiLU", "seed": 43, "validation": {"loss": 2.0835731042720584, "bpc": 3.005960584862922, "perplexity": 8.033120874106116, "accuracy": 0.3856084921730711}, "test": {"loss": 2.1101380768038416, "bpc": 3.044285738995877, "perplexity": 8.249380254051376, "accuracy": 0.3773601821800642}, "train_s": 5.888838917016983}, {"name": "ReLU", "seed": 43, "validation": {"loss": 2.084292722433652, "bpc": 3.0069987744159867, "perplexity": 8.03890373425744, "accuracy": 0.38368986354426293}, "test": {"loss": 2.1140436022924924, "bpc": 3.049920221250419, "perplexity": 8.281661415315824, "accuracy": 0.37312844053147803}, "train_s": 6.326683540828526}, {"name": "Bump", "seed": 43, "validation": {"loss": 2.182109293005453, "bpc": 3.148118255696689, "perplexity": 8.864985403605848, "accuracy": 0.35761803152288907}, "test": {"loss": 2.2093990931762044, "bpc": 3.187489115069883, "perplexity": 9.110240342318844, "accuracy": 0.35313525435277665}, "train_s": 8.625802958384156}, {"name": "AffineBump", "seed": 43, "validation": {"loss": 2.051330031230948, "bpc": 2.9594436632834915, "perplexity": 7.77823953106694, "accuracy": 0.39310369560149905}, "test": {"loss": 2.076994554353813, "bpc": 2.996469743519629, "perplexity": 7.980448032855736, "accuracy": 0.38892574727895424}, "train_s": 10.468174000270665}, {"name": "LogBump", "seed": 43, "validation": {"loss": 2.0693683336638213, "bpc": 2.985467432749453, "perplexity": 7.919818854544498, "accuracy": 0.38905126503971743}, "test": {"loss": 2.0957935127157477, "bpc": 3.0235909075222698, "perplexity": 8.131891169762776, "accuracy": 0.3822912370671879}, "train_s": 10.886770083103329}, {"name": "selected", "seed": 43, "validation": {"loss": 2.04902008001372, "bpc": 2.9561111081177014, "perplexity": 7.7602929130803675, "accuracy": 0.3927988667539314}, "test": {"loss": 2.075917035246676, "bpc": 2.9949152120472986, "perplexity": 7.9718535787926, "accuracy": 0.38654090982445444}, "train_s": 9.710913292132318}, {"name": "SiLU", "seed": 44, "validation": {"loss": 2.0785511374381658, "bpc": 2.998715418216156, "perplexity": 7.992879936404463, "accuracy": 0.3851243522386989}, "test": {"loss": 2.099849635877669, "bpc": 3.0294426562932086, "perplexity": 8.16494210590729, "accuracy": 0.3806774372859474}, "train_s": 5.79576937481761}, {"name": "ReLU", "seed": 44, "validation": {"loss": 2.0898467728101915, "bpc": 3.0150115753510676, "perplexity": 8.083676430380876, "accuracy": 0.3770015600064552}, "test": {"loss": 2.1136901239305774, "bpc": 3.0494102597706227, "perplexity": 8.278734544528024, "accuracy": 0.37605121124639135}, "train_s": 5.197996750008315}, {"name": "Bump", "seed": 44, "validation": {"loss": 2.12787169813693, "bpc": 3.069869946550126, "perplexity": 8.396976479494366, "accuracy": 0.3693629077085836}, "test": {"loss": 2.143385540366218, "bpc": 3.0922516897994536, "perplexity": 8.528261582867332, "accuracy": 0.36713945023220784}, "train_s": 7.911312874872237}, {"name": "AffineBump", "seed": 44, "validation": {"loss": 2.058277159334501, "bpc": 2.9694662505469074, "perplexity": 7.832464091910017, "accuracy": 0.3903423048647098}, "test": {"loss": 2.076923784260325, "bpc": 2.9963676438567104, "perplexity": 7.979883275786565, "accuracy": 0.38706091197618747}, "train_s": 7.432026457972825}, {"name": "LogBump", "seed": 44, "validation": {"loss": 2.0625880281289364, "bpc": 2.9756855195785623, "perplexity": 7.866301699288228, "accuracy": 0.3903064426473489}, "test": {"loss": 2.082208448840726, "bpc": 3.0039918032396162, "perplexity": 8.022165908651376, "accuracy": 0.38867471175742796}, "train_s": 9.034555375110358}, {"name": "selected", "seed": 44, "validation": {"loss": 2.068616417836928, "bpc": 2.984382647514828, "perplexity": 7.913866055683942, "accuracy": 0.38675608312861987}, "test": {"loss": 2.094622088401206, "bpc": 3.021900899472904, "perplexity": 8.122370851977854, "accuracy": 0.3823450303932292}, "train_s": 9.501117540989071}, {"name": "GELU", "seed": 44, "validation": {"loss": 2.0736420105108517, "bpc": 2.9916330451430255, "perplexity": 7.953738029185652, "accuracy": 0.3872043608456311}, "test": {"loss": 2.095855180451393, "bpc": 3.0236798752586687, "perplexity": 8.132392660540471, "accuracy": 0.383492621348778}, "train_s": 6.8385302079841495}], "extra": [{"name": "GELU", "seed": 45, "train_s": 7.801053000148386, "validation": {"loss": 2.0742885679411107, "bpc": 2.9925658303413103, "perplexity": 7.958882240441555, "accuracy": 0.38632573652028906}, "test": {"loss": 2.1134153644928606, "bpc": 3.049013865692391, "perplexity": 8.276460196543157, "accuracy": 0.37983467517796626}}, {"name": "LogGap", "seed": 45, "train_s": 6.602862665895373, "validation": {"loss": 2.0443851795376773, "bpc": 2.9494243601859003, "perplexity": 7.7244079536121, "accuracy": 0.39511197977370943}, "test": {"loss": 2.0770498525183823, "bpc": 2.996549521907423, "perplexity": 7.980889349186271, "accuracy": 0.3862002187595259}}, {"name": "AffineBump", "seed": 45, "train_s": 6.073275499977171, "validation": {"loss": 2.0457593028658114, "bpc": 2.951406801096969, "perplexity": 7.735029538789851, "accuracy": 0.39462783983933725}, "test": {"loss": 2.0781624874429707, "bpc": 2.998154714795447, "perplexity": 7.989774107234925, "accuracy": 0.3862360809768868}}, {"name": "LogGap", "seed": 46, "train_s": 6.711726499721408, "validation": {"loss": 2.076364806243514, "bpc": 2.995561209043891, "perplexity": 7.97542394290932, "accuracy": 0.39348024888378846}, "test": {"loss": 2.0986895695371195, "bpc": 3.0277690343365955, "perplexity": 8.15547572327524, "accuracy": 0.38646918538973263}}, {"name": "AffineBump", "seed": 46, "train_s": 6.169795209076256, "validation": {"loss": 2.0887774936516172, "bpc": 3.0134689316116665, "perplexity": 8.07503734327024, "accuracy": 0.38820850293173625}, "test": {"loss": 2.114828311560578, "bpc": 3.0510523174200257, "perplexity": 8.288162662244321, "accuracy": 0.3808388172640714}}, {"name": "GELU", "seed": 46, "train_s": 7.681299542076886, "validation": {"loss": 2.090647793433488, "bpc": 3.016167203831947, "perplexity": 8.090154215987235, "accuracy": 0.38379745019634565}, "test": {"loss": 2.1096836954617624, "bpc": 3.043630205286987, "perplexity": 8.24563274104469, "accuracy": 0.38044433287310153}}, {"name": "AffineBump", "seed": 47, "train_s": 7.162592833861709, "validation": {"loss": 2.0600974754942682, "bpc": 2.9720924116434535, "perplexity": 7.846734637379066, "accuracy": 0.38865678064874754}, "test": {"loss": 2.0852807840888588, "bpc": 3.008424246066046, "perplexity": 8.04685059213341, "accuracy": 0.3827215836755187}}, {"name": "GELU", "seed": 47, "train_s": 8.050785457715392, "validation": {"loss": 2.079391345151148, "bpc": 2.999927581716992, "perplexity": 7.999598437849093, "accuracy": 0.3868278075633416}, "test": {"loss": 2.1004569547801255, "bpc": 3.030318832262021, "perplexity": 8.169902335653854, "accuracy": 0.3804264017644211}}, {"name": "LogGap", "seed": 47, "train_s": 7.124633791856468, "validation": {"loss": 2.063892126669064, "bpc": 2.9775669360752355, "perplexity": 7.876566823762594, "accuracy": 0.3879216051928491}, "test": {"loss": 2.0872224438609206, "bpc": 3.011225468990293, "perplexity": 8.062490016527109, "accuracy": 0.38377951908766517}}], "ms": {"selected": 2.290833, "fused": 1.9808124999999999, "fused_unchecked": 1.502021, "direct": 1.2551875, "GELU": 1.074875, "SiLU": 1.0941245, "ReLU": 1.0090625}}/*LANGUAGE_DATA*/;
+const el=id=>document.getElementById(id);
+const fmt=(n,d=3)=>n.toFixed(d).replace('.',',');
+const avg=xs=>xs.reduce((a,b)=>a+b)/xs.length;
+let source='runs';
+function show(){
+  const rows=data[source].filter(r=>!el('seed').value || r.seed===Number(el('seed').value));
+  let scores=Array.from(new Set(rows.map(r=>r.name))).map(name=>{
+    const group=rows.filter(r=>r.name===name);
+    return {name:name==='selected'?'LogGap':name,bpc:avg(group.map(r=>r.test.bpc)),accuracy:avg(group.map(r=>r.test.accuracy)),s:group.map(r=>r.train_s).sort((a,b)=>a-b)[Math.floor(group.length/2)]};
+  });
+  el('results').replaceChildren();
+  for(const s of scores.sort((a,b)=>a.bpc-b.bpc)){
+    const row=el('results').insertRow();
+    if(s.name==='LogGap')row.className='active';
+    for(const val of [s.name,fmt(s.bpc,4),fmt(s.accuracy*100,2)+' %',fmt(s.s,2)])row.insertCell().textContent=val;
+  }
+  el('info').textContent=source==='runs'?'Проверку прошли 138 из 144 формул. После трёх раундов на валидационном тексте выбрана LogGap. Все модели обучены заново за 1 500 шагов.':'Новые начальные веса, тот же текст. После основного опыта выбраны LogGap, AffineBump и GELU. Деревья EML заменены эквивалентными формулами PyTorch до обучения.';
+}
+function change(src){
+  source=src;
+  for(const b of document.querySelectorAll('button'))b.setAttribute('aria-pressed',String(b.dataset.source===src));
+  el('seed').replaceChildren(new Option('Среднее',''));
+  for(const n of new Set(data[source].map(r=>r.seed)))el('seed').add(new Option('Запуск '+n,n));
+  show();
+}
+const e=Math.E,c=-Math.log(e-Math.log(Math.exp(e)-e))/Math.exp(e),k=e*Math.exp(1/Math.expm1(e));
+function plot(){
+  const X=x=>30+36*(x+6),Y=y=>161-48*y;
+  const x=Number(el('x').value);
+  let svg='';
+  for(let n=0;n<=3;n++)svg+='<path stroke="#d7e3e7" d="M30 '+Y(n)+'H462"/><text fill="#61778a" x="16" y="'+(Y(n)+4)+'" text-anchor="end" font-size="12">'+n+'</text>';
+  for(let n=-6;n<=6;n+=2)svg+='<path stroke="#e1eaef" d="M'+X(n)+' 17V181"/><text fill="#61778a" x="'+X(n)+'" y="200" text-anchor="middle" font-size="12">'+n+'</text>';
+  svg+='<path stroke="#6b8190" stroke-dasharray="3 4" d="M'+X(x)+' 12V181"/>';
+  for(const [id,title,fn,color] of [['g','AffineBump',t=>e-k/(Math.exp(t)-t),'#ab4d14'],['f','LogGap',t=>-Math.log(1/(Math.exp(t)-t)+c),'#007267']]){
+    const path=Array.from({length:301},(_,i)=>{const a=i/25-6;return X(a)+','+Y(fn(a))}).join(' ');
+    svg+='<polyline stroke="'+color+'" stroke-width="3" fill="none" points="'+path+'"/>';
+    svg+='<circle fill="'+color+'" stroke="white" stroke-width="2" r="5" cx="'+X(x)+'" cy="'+Y(fn(x))+'"/>';
+    el(id).textContent=title+' '+fmt(fn(x));
+  }
+  el('curve').innerHTML=svg;
+  el('at').textContent='x = '+fmt(x,2);
+}
+for(const [id,title] of [['selected','LogGap · дерево EML'],['fused','Упрощённое дерево'],['fused_unchecked','Без проверок узлов'],['direct','LogGap · прямая формула'],['GELU','GELU'],['SiLU','SiLU'],['ReLU','ReLU']]){
+  const n=data.ms[id],line=document.createElement('div'),bar=document.createElement('div');
+  const label=document.createElement('span'),ms=document.createElement('span');
+  label.textContent=title;ms.textContent=fmt(n);
+  el('timing').append(label,line,ms);
+  line.className='bar';line.append(bar);
+  bar.style.width=100*n/Math.max(...Object.values(data.ms))+'%';
+  if(id===title)bar.style.background='#6a8399';
+}
+document.querySelectorAll('button').forEach(b=>b.onclick=()=>change(b.dataset.source));
+el('seed').onchange=show; el('x').oninput=plot;
+change('runs');plot();
+</script>
+</html>
