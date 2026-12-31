@@ -74,10 +74,12 @@ def run(seed, steps, fuse, out):
     batches = torch.randint(len(x), (steps, 32))
     trainable = {"tanh": model, "direct_bump": direct, "eml_bump": native}
     times = {key: train(net, x, labels, batches) for key, net in trainable.items()}
+    deployed = to_torch(native.eval())
     models = {
         **trainable,
         "converted": convert(model.eval(), fuse=fuse),
-        "deployed": to_torch(native.eval()),
+        "deployed": deployed,
+        "activation_only": convert(deployed, mode="activation", fuse=fuse),
     }
     scores, seconds = {}, {}
     for name, net in models.items():
@@ -107,6 +109,7 @@ def run(seed, steps, fuse, out):
         },
         "conversion": compare("tanh", "converted"),
         "deployment": compare("eml_bump", "deployed"),
+        "hybrid": compare("eml_bump", "activation_only"),
         "independent_training": compare("direct_bump", "eml_bump"),
         "training_seconds": times,
         "test_seconds": seconds,

@@ -16,10 +16,11 @@ class EMLTree(nn.Module):
     valid over the reals and avoids materialising exp(b) just to take log.
     """
 
-    def __init__(self, rpn: str, *, fuse: bool = False):
+    def __init__(self, rpn: str, *, fuse: bool = False, check_finite: bool = True):
         super().__init__()
         self.rpn = rpn
         self.fuse = fuse
+        self.check_finite = check_finite
         # The first three slots are reserved for 1, x and y.
         nodes = []
         seen = {}
@@ -68,7 +69,7 @@ class EMLTree(nn.Module):
         return cls(record["rpn"], **kwargs)
 
     def extra_repr(self):
-        return f"K={len(self.rpn)}, instructions={len(self.ops)}, fuse={self.fuse}"
+        return f"K={len(self.rpn)}, instructions={len(self.ops)}, fuse={self.fuse}, check_finite={self.check_finite}"
 
     def forward(self, x: Tensor, y: Tensor | None = None) -> Tensor:
         if not x.is_floating_point():
@@ -77,15 +78,16 @@ class EMLTree(nn.Module):
             raise ValueError("this EML tree needs two inputs")
         if y is not None and (x.device != y.device or x.dtype != y.dtype):
             raise ValueError("x and y must share dtype and device")
-        if not torch.isfinite(x).all() or (
-            y is not None and not torch.isfinite(y).all()
+        if self.check_finite and (
+            not torch.isfinite(x).all()
+            or (y is not None and not torch.isfinite(y).all())
         ):
             raise FloatingPointError("non-finite input")
         values = [x.new_ones(()), x, y]
         for i, (left, right, direct) in enumerate(self.ops):
             b = values[right]
             node = values[left].exp() - (b if direct else b.log())
-            if not torch.isfinite(node).all():
+            if self.check_finite and not torch.isfinite(node).all():
                 raise FloatingPointError(
                     f"non-finite EML value at instruction {i} of K={len(self.rpn)}. "
                     "Check log domains and input scale, try float64 or fuse=True"

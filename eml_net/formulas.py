@@ -71,3 +71,10 @@ TANH = tanh("x")
 SILU = mul("x", SIGMOID)
 # exp(1 - log(G(x))) = e / (exp(x) - x), in (0, e].
 BUMP = X(E(ZERO, G("x")))
+
+# These templates reproduce the two outcomes of the K <= 21 Digits searches.
+# Registration is for conversion. The generator enumerates trees independently.
+_SCALED = E(E("1", D(X("1"), "1")), G("x"))
+AFFINE_BUMP = D("1", X(_SCALED))
+NEG_AFFINE_BUMP = D(_SCALED, X("1"))
+LOG_BUMP = E(E(ZERO, G("x")), D(X("1"), "x"))

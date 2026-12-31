@@ -1,0 +1,76 @@
+{
+  "weights": "eml_bump.pt",
+  "rpn": "111E1EExx1EEE1E",
+  "split_seed": 42,
+  "fold": 0,
+  "test_size": 360,
+  "preactivation_range": [
+    -6.037053753347069,
+    5.329274361780249
+  ],
+  "reference": "activation",
+  "torch": "2.16.0",
+  "dtype": "float64",
+  "variants": {
+    "activation": {
+      "milliseconds": 1.044541597366333,
+      "max_logit_error": 0.0,
+      "changed_predictions": 0,
+      "correct": 353
+    },
+    "activation_unchecked": {
+      "milliseconds": 0.5000000819563866,
+      "max_logit_error": 0.0,
+      "changed_predictions": 0,
+      "correct": 353
+    },
+    "activation_fused": {
+      "milliseconds": 0.7132501341402531,
+      "max_logit_error": 1.7763568394002505e-15,
+      "changed_predictions": 0,
+      "correct": 353
+    },
+    "activation_fused_unchecked": {
+      "milliseconds": 0.3964998759329319,
+      "max_logit_error": 1.7763568394002505e-15,
+      "changed_predictions": 0,
+      "correct": 353
+    },
+    "full": {
+      "milliseconds": 148.82975025102496,
+      "max_logit_error": 2.3803181647963356e-13,
+      "changed_predictions": 0,
+      "correct": 353
+    },
+    "full_unchecked": {
+      "milliseconds": 110.43529119342566,
+      "max_logit_error": 2.3803181647963356e-13,
+      "changed_predictions": 0,
+      "correct": 353
+    },
+    "full_fused": {
+      "milliseconds": 51.46104097366333,
+      "max_logit_error": 2.313704783318826e-13,
+      "changed_predictions": 0,
+      "correct": 353
+    },
+    "full_fused_unchecked": {
+      "milliseconds": 25.917917024344206,
+      "max_logit_error": 2.313704783318826e-13,
+      "changed_predictions": 0,
+      "correct": 353
+    },
+    "linear": {
+      "milliseconds": 147.18904113397002,
+      "max_logit_error": 2.170486013142181e-13,
+      "changed_predictions": 0,
+      "correct": 353
+    },
+    "direct": {
+      "milliseconds": 0.2092495560646057,
+      "max_logit_error": 3.552713678800501e-15,
+      "changed_predictions": 0,
+      "correct": 353
+    }
+  }
+}

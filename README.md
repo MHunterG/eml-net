@@ -8,6 +8,10 @@ Convert a trained PyTorch classifier to these trees with its weights intact, or 
 
 **First experiment.** On five splits of handwritten digits, conversion preserved every one of 1,800 test predictions. Training a separate EML network from scratch reached 96.5% mean accuracy, the same as the Tanh baseline. The literal interpreter was much slower. [Measurements and limitations](#digits-experiment) · [Инструкция на русском](README.ru.md)
 
+## Search for an activation
+
+[The search experiment](benchmarks/README.md) screened 351 candidate trees and ranked them by held-out validation loss. Across five outer folds it selected a shifted, scaled Bump or its reflection. The pooled accuracy was 96.52% compared with 96.30% for Bump. A second search excluded that family and selected LogBump. [Download the interactive report](https://raw.githubusercontent.com/MHunterG/eml-net/main/benchmarks/report.html) or open `benchmarks/report.html` locally.
+
 ## Run it
 
 Python 3.11+ and PyTorch. The demo uses the digits dataset packaged with scikit-learn and runs on CPU.
@@ -20,9 +24,11 @@ source .venv/bin/activate
 python -m pip install -e '.[demo,dev]'
 python -m pytest -q
 python -m eml_net.demo --seed 42 --out artifacts/digits/42
+python -m eml_net.search
+python -m eml_net.profile artifacts/activation-search
 ```
 
-The last command writes a JSON report and PyTorch state dictionaries. Each run uses the same filenames within its output directory. Use a fresh directory to keep earlier runs.
+The demo and search commands write JSON reports and PyTorch state dictionaries. Profiling compares execution modes on the saved weights. Each run uses the same filenames within its output directory. Use a fresh directory to keep earlier runs.
 
 ## Convert a trained classifier
 
@@ -36,7 +42,9 @@ model.load_state_dict(
     torch.load("artifacts/digits/42/tanh.pt", map_location="cpu", weights_only=True)
 )
 model.eval()
-eml = convert(model)
+eml = convert(model)  # full EML
+hybrid = convert(model, mode="activation")  # ordinary linear layers
+linear = convert(model, mode="linear")  # ordinary activation
 restored = to_torch(eml)
 _, _, test, _ = digits(42)
 with torch.no_grad():
@@ -45,7 +53,7 @@ with torch.no_grad():
     torch.testing.assert_close(restored(x), model(x))
 ```
 
-`convert` makes an independent copy. It preserves state-dict keys, tied parameters and training flags. Supported modules are plain `nn.Sequential`, `nn.Linear`, `nn.Flatten`, `nn.Identity`, `nn.Tanh`, `nn.Sigmoid`, out-of-place `nn.SiLU` and `eml_net.Bump`. Unknown modules raise an error. Use plain modules without hooks or custom forward logic. The converter does not trace arbitrary Python models. `to_torch` recognizes only the built-in formulas.
+`convert` makes an independent copy. It preserves state-dict keys, tied parameters and training flags. Supported modules are plain `nn.Sequential`, `nn.Linear`, `nn.Flatten`, `nn.Identity`, `nn.Tanh`, `nn.Sigmoid`, out-of-place `nn.SiLU`, the four Bump variants and `EMLTree`. Unknown modules raise an error. Use plain modules without hooks or custom forward logic. The converter does not trace arbitrary Python models. `to_torch` recognizes only the built-in formulas.
 
 ## Train in EML
 
@@ -68,7 +76,7 @@ It peaks at zero and decays asymmetrically. Its denominator is at least one beca
 
 ### Numerical limits
 
-Use float64 and small, normalized inputs. Even mathematically valid real trees can overflow, lose precision through cancellation or underflow in floating point. The interpreter checks inputs and every node for non-finite values. Finite values can still be inaccurate. Validate converted outputs and gradients on your own data.
+Use float64 and small, normalized inputs. Even mathematically valid real trees can overflow, lose precision through cancellation or underflow in floating point. The interpreter checks inputs and every node for non-finite values by default. Reserve `check_finite=False` for timing the same inputs after a checked pass. Finite values can still be inaccurate. Validate converted outputs and gradients on your own data.
 
 For addition the implementation offsets its two arguments by opposite amounts $\pm(\exp(e)-1)$ before evaluating a sum. This reduces overflow in positive partial sums. Optional `convert(model, fuse=True)` evaluates $E(a,E(b,1))$ as $\exp(a)-b$ directly. The default experiment uses the literal trees. Large layers can require substantial memory because every input-weight pair is materialized.
 
@@ -111,7 +119,7 @@ Load any unary or binary candidate with `EMLTree.from_dense_k("run.json", index=
 
 ## Verify the formulas in Lean
 
-[Net.lean](formal/Net.lean) imports the strict real evaluator through NEMS. Its six scalar theorems cover shifted addition, multiplication, Bump, sigmoid, tanh and SiLU. [check.py](formal/check.py) reads the actual Python words, parses each into an ordered syntax tree with NEMS and asks Lean to check structural equality and the node count for each theorem.
+[Net.lean](formal/Net.lean) imports the strict real evaluator through NEMS. Its nine scalar theorems cover shifted addition, multiplication, four Bump variants, sigmoid, tanh and SiLU. LogBump requires x < exp(e). [check.py](formal/check.py) reads the actual Python words, parses each into an ordered syntax tree with NEMS and asks Lean to check structural equality and the node count for each theorem.
 
 ```sh
 # Only needed once per NEMS checkout. Downloads Lean and Mathlib.
@@ -119,9 +127,9 @@ make -C ../nems lean
 python formal/check.py ../nems
 ```
 
-| Template | ADD | MUL | BUMP | SIGMOID | TANH | SILU |
-|---|---:|---:|---:|---:|---:|---:|
-| Expanded K | 83 | 147 | 15 | 97 | 377 | 915 |
+| Template | ADD | MUL | BUMP | AFFINE_BUMP | NEG_AFFINE_BUMP | LOG_BUMP | SIGMOID | TANH | SILU |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| Expanded K | 83 | 147 | 15 | 21 | 21 | 21 | 97 | 377 | 915 |
 
 These are explicit constructions. Minimal lengths remain unknown here. The proofs concern mathematical real arithmetic. PyTorch execution, gradients, control flow and floating-point roundoff are tested separately.
 

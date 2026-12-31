@@ -1,6 +1,23 @@
 """Train and convert small exp-minus-log networks."""
 
-from .modules import Bump, EMLLinear, convert, to_torch
+from .modules import (
+    AffineBump,
+    Bump,
+    EMLLinear,
+    LogBump,
+    NegAffineBump,
+    convert,
+    to_torch,
+)
 from .trees import EMLTree
 
-__all__ = ["Bump", "EMLLinear", "EMLTree", "convert", "to_torch"]
+__all__ = [
+    "AffineBump",
+    "Bump",
+    "EMLLinear",
+    "EMLTree",
+    "LogBump",
+    "NegAffineBump",
+    "convert",
+    "to_torch",
+]

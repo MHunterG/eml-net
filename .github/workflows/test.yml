@@ -26,3 +26,9 @@ jobs:
         run: |
           .venv/bin/python -m pytest -q
           .venv/bin/python -m eml_net.demo --steps 3
+      - name: Smoke-test activation search and report generation
+        run: |
+          .venv/bin/python -m eml_net.search --max-k 15 --out artifacts/smoke
+          .venv/bin/python -m eml_net.profile artifacts/smoke
+          .venv/bin/python benchmarks/report.py
+          cmp benchmarks/report.html artifacts/report.html

@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import math
 from copy import deepcopy
+from typing import Literal
 
 import torch
 from torch import Tensor, nn
@@ -19,10 +20,34 @@ class Bump(nn.Module):
         return math.e / (x.exp() - x)
 
 
+class AffineBump(nn.Module):
+    """Output reflection, shift and scale of Bump, selected on Digits."""
+
+    def forward(self, x: Tensor) -> Tensor:
+        scale = math.exp(1 / math.expm1(math.e))
+        return math.e - (scale * math.e) / (x.exp() - x)
+
+
+class NegAffineBump(AffineBump):
+    """The sign-reversed word selected in two of the five outer folds."""
+
+    def forward(self, x: Tensor) -> Tensor:
+        return -super().forward(x)
+
+
+class LogBump(nn.Module):
+    """Distinct-shape search result. Real only for x < exp(e)."""
+
+    def forward(self, x: Tensor) -> Tensor:
+        return math.e / (x.exp() - x) - (math.exp(math.e) - x).log()
+
+
 class EMLLinear(nn.Module):
     """Use a trainable weight bank, elementwise EML products and a balanced sum."""
 
-    def __init__(self, source: nn.Linear, *, fuse: bool = False):
+    def __init__(
+        self, source: nn.Linear, *, fuse: bool = False, check_finite: bool = True
+    ):
         super().__init__()
         if source.in_features == 0:
             raise ValueError("EMLLinear needs at least one input feature")
@@ -30,8 +55,8 @@ class EMLLinear(nn.Module):
         self.out_features = source.out_features
         self.weight = source.weight
         self.bias = source.bias
-        self.mul = EMLTree(formulas.MUL, fuse=fuse)
-        self.add = EMLTree(formulas.ADD, fuse=fuse)
+        self.mul = EMLTree(formulas.MUL, fuse=fuse, check_finite=check_finite)
+        self.add = EMLTree(formulas.ADD, fuse=fuse, check_finite=check_finite)
 
     def forward(self, x: Tensor) -> Tensor:
         if x.ndim == 0 or x.shape[-1] != self.in_features:
@@ -51,6 +76,9 @@ _ACTIVATIONS = {
     nn.Sigmoid: formulas.SIGMOID,
     nn.Tanh: formulas.TANH,
     Bump: formulas.BUMP,
+    AffineBump: formulas.AFFINE_BUMP,
+    NegAffineBump: formulas.NEG_AFFINE_BUMP,
+    LogBump: formulas.LOG_BUMP,
     nn.SiLU: formulas.SILU,
 }
 
@@ -80,15 +108,37 @@ def _rewrite(model, transform):
     return visit(deepcopy(model), "model")
 
 
-def convert(model: nn.Module, *, fuse: bool = False) -> nn.Module:
-    """Replace supported layers in a copy. Fail on any unrecognized operation."""
+def convert(
+    model: nn.Module,
+    *,
+    mode: Literal["full", "activation", "linear"] = "full",
+    fuse: bool = False,
+    check_finite: bool = True,
+) -> nn.Module:
+    """Copy the model and expand all, only activation, or only linear layers.
+
+    The default checks each node. Disable these checks only for profiling
+    inputs already checked with the same weights and arithmetic.
+    """
+    if mode not in ("full", "activation", "linear"):
+        raise ValueError(f"unknown conversion mode {mode!r}")
 
     def expand(layer):
         if type(layer) is nn.Linear:
-            return EMLLinear(layer, fuse=fuse)
-        if type(layer) in _ACTIVATIONS and not getattr(layer, "inplace", False):
-            return EMLTree(_ACTIVATIONS[type(layer)], fuse=fuse)
-        return None
+            if mode == "activation":
+                return layer
+            return EMLLinear(layer, fuse=fuse, check_finite=check_finite)
+        if type(layer) is EMLTree:
+            if mode == "linear":
+                return layer
+            rpn = layer.rpn
+        elif type(layer) in _ACTIVATIONS and not getattr(layer, "inplace", False):
+            if mode == "linear":
+                return layer
+            rpn = _ACTIVATIONS[type(layer)]
+        else:
+            return None
+        return EMLTree(rpn, fuse=fuse, check_finite=check_finite)
 
     return _rewrite(model, expand)
 
@@ -97,6 +147,8 @@ def to_torch(model: nn.Module) -> nn.Module:
     """Lower only the exact known templates back to ordinary PyTorch kernels."""
 
     def lower(layer):
+        if type(layer) is nn.Linear or type(layer) in _ACTIVATIONS:
+            return layer
         if type(layer) is EMLLinear:
             if layer.mul.rpn != formulas.MUL or layer.add.rpn != formulas.ADD:
                 raise ValueError("unrecognized EMLLinear arithmetic")

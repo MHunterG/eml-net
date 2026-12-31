@@ -1,0 +1,168 @@
+<!doctype html>
+<html lang="ru">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>EML Net · Поиск активаций</title>
+<style>
+*{box-sizing:border-box}
+:root{--ink:#172838;--dim:#536778;--line:#d5dfe6;--teal:#007267;--gold:#ab4d14}
+body{margin:0;background:#f1f5f7;color:var(--ink);font:15px/1.5 system-ui,sans-serif;font-variant-numeric:tabular-nums}
+main{width:min(1090px,94%);margin:30px auto 50px}
+header,.row,.keys{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+header{font-weight:650;letter-spacing:1.6px;font-size:12px;color:var(--teal);border-bottom:1px solid var(--line);padding-bottom:14px}
+h1,h2,p{margin:0}
+h1{font-size:clamp(28px,4vw,40px);margin-top:16px;letter-spacing:-.04em}
+h2{font-size:19px;letter-spacing:-.02em}
+p,small{color:var(--dim);font-size:14px}
+button,select{border:1px solid var(--line);background:white;border-radius:8px;font:inherit;color:inherit;padding:8px 14px;cursor:pointer}
+button[aria-pressed=true]{color:white;background:var(--teal);border-color:var(--teal)}
+button:hover,select:hover{border-color:var(--teal)}
+nav{display:flex;gap:7px;flex-wrap:wrap;margin:23px 0 16px}
+.grid{display:grid;grid-template-columns:1.14fr 1fr;gap:16px}
+section{min-width:0;background:white;border:1px solid var(--line);border-radius:16px;padding:20px}
+code,.mono{font:14px/1.55 ui-monospace,Menlo,monospace}
+#word{color:var(--dim);margin-top:7px;overflow-wrap:anywhere}
+#curve{width:100%;height:auto;display:block;margin:10px 0 0}
+.keys{font-size:13px;font-weight:600;justify-content:start;gap:20px}
+#value{color:var(--teal)}#slope{color:var(--gold)}
+input{width:100%;accent-color:var(--teal);margin:14px 0}
+select{font-size:13px;padding:5px 9px}
+table{width:100%;font-size:14px;border-collapse:collapse;margin:15px 0}
+th,td{text-align:right;border-bottom:1px solid #e8edef;padding:9px 5px}
+th{font-size:12px;color:var(--dim);font-weight:550;line-height:1.3}
+th:first-child,td:first-child{text-align:left}
+.active{color:var(--teal);background:#e2f6f1;font-weight:650}
+#timing{margin-top:16px}
+.note{margin-top:8px;font-size:13px}
+#status{border-radius:6px;padding:4px 8px;color:var(--teal);background:#e2f6f1;font-size:13px}
+@media(max-width:850px){.grid{grid-template-columns:1fr}section{padding:14px}main{margin-top:16px}}
+@media(max-width:520px){header{font-size:10px;letter-spacing:1px}nav button{font-size:13px;padding:8px 10px}table{font-size:13px}th,td{padding:8px 3px}#timing th{font-size:11px}#timing table{font-size:12px}.keys{gap:9px}}
+@media(max-width:550px){
+#timing thead{display:none}
+#timing tr{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));border-radius:8px;margin:6px 0;padding:4px 8px}
+#timing td{border:0;font-size:13px;text-align:left;min-width:0}
+#timing td:first-child{grid-column:span 2;font-size:14px;font-weight:650}
+#timing td:nth-child(n+2):before{display:block;color:var(--dim);font-weight:450;font-size:11px}
+#timing td:nth-child(2):before{content:'С проверкой'}
+#timing td:nth-child(3):before{content:'Без проверки'}
+#timing td:nth-child(4):before{content:'Упрощ. с проверкой'}
+#timing td:nth-child(5):before{content:'Упрощ. без проверки'}
+}
+</style>
+<main>
+<header><span>EML NET &nbsp; / &nbsp; DIGITS</span><span>64 → 24 → 10 &nbsp; · &nbsp; 1 810 параметров</span></header>
+<h1>Поиск активаций</h1>
+<p>Выберите формулу, чтобы сравнить её поведение и скорость разных способов вычисления.</p>
+<nav aria-label="Активации">
+<button data-key="search">Основной поиск</button><button data-key="distinct">Другие формы</button><button data-key="Bump">Bump</button>
+</nav>
+<div class="grid">
+<section>
+<div class="row"><h2 id="name"></h2><small id="length"></small></div>
+<div id="word" class="mono"></div>
+<svg id="curve" role="img" aria-label="Сплошная линия показывает значение, пунктирная — производную" viewBox="0 0 480 231"></svg>
+<div class="keys"><span id="at"></span><span id="value"></span><span id="slope"></span></div>
+<input id="x" aria-label="Вход нейрона" type="range" min="-8" max="8" step=".05" value="0">
+<p id="info"></p>
+</section>
+<section>
+<div class="row"><h2>Точность на цифрах</h2><select id="fold" aria-label="Тестовая часть"></select></div>
+<table><thead><tr><th>Метод</th><th>Точность</th><th>Потери</th></tr></thead><tbody id="results"></tbody></table>
+<p>В каждой из пяти частей поиск проводился заново на остальных четырёх. Каждое из 1&nbsp;797 изображений попало в тест один раз. Для каждой сети использованы пять инициализаций.</p>
+<p id="stages" class="note"></p>
+</section>
+</div>
+<section id="timing">
+<div class="row"><h2 id="title"></h2><span id="status"></span></div>
+<p class="note">Время для 360 изображений в мс. Apple M1, один поток CPU, float64. Меньше — быстрее.</p>
+<table>
+<thead><tr><th>Вычисления</th><th>С проверкой</th><th>Без проверки</th><th>Упрощение<br>с проверкой</th><th>Упрощение<br>без проверки</th></tr></thead>
+<tbody id="times"></tbody>
+</table>
+<p id="detail"></p>
+<p class="note">Все режимы в таблице используют одни веса. Пустая позиция означает, что замера нет. При упрощении E(a, E(b, 1)) вычисляется как exp(a) − b. Отключение проверок промежуточных значений использовано только для измерения времени.</p>
+</section>
+</main>
+<script>
+const data=/*EML_DATA*/{"search": {"profile": {"weights": "winner-42.pt", "rpn": "1111E11EEExx1EEE1E1EE", "split_seed": 2027, "fold": 0, "test_size": 360, "preactivation_range": [-5.382727904961947, 4.555499698329845], "reference": "activation", "torch": "2.16.0", "dtype": "float64", "variants": {"activation": {"milliseconds": 1.0993750765919685, "max_logit_error": 0.0, "changed_predictions": 0, "correct": 339}, "activation_unchecked": {"milliseconds": 0.6046253256499767, "max_logit_error": 0.0, "changed_predictions": 0, "correct": 339}, "activation_fused": {"milliseconds": 0.8014999330043793, "max_logit_error": 3.552713678800501e-15, "changed_predictions": 0, "correct": 339}, "activation_fused_unchecked": {"milliseconds": 0.41945790871977806, "max_logit_error": 3.552713678800501e-15, "changed_predictions": 0, "correct": 339}, "full": {"milliseconds": 150.36754216998816, "max_logit_error": 1.6964207816272392e-13, "changed_predictions": 0, "correct": 339}, "full_unchecked": {"milliseconds": 105.90641712769866, "max_logit_error": 1.6964207816272392e-13, "changed_predictions": 0, "correct": 339}, "full_fused": {"milliseconds": 53.47237503156066, "max_logit_error": 2.078337502098293e-13, "changed_predictions": 0, "correct": 339}, "full_fused_unchecked": {"milliseconds": 26.20037505403161, "max_logit_error": 2.078337502098293e-13, "changed_predictions": 0, "correct": 339}, "linear": {"milliseconds": 154.11650016903877, "max_logit_error": 1.7141843500212417e-13, "changed_predictions": 0, "correct": 339}, "direct": {"milliseconds": 0.25845784693956375, "max_logit_error": 7.105427357601002e-15, "changed_predictions": 0, "correct": 339}}}, "rounds": [{"steps": 20, "starts": 1, "entered": 351, "failed": 0, "kept": 71, "leader": {"rpn": "1xx1EEE11E11EE1EE11EE", "k": 21, "loss": 0.776919357648133, "accuracy": 0.84375}}, {"steps": 80, "starts": 2, "entered": 71, "failed": 0, "kept": 15, "leader": {"rpn": "11x111E11EEEEE11EE1EE", "k": 21, "loss": 0.18040203958224144, "accuracy": 0.9496527777777778}}, {"steps": 250, "starts": 3, "entered": 15, "failed": 0, "kept": 1, "leader": {"rpn": "1111E11EEExx1EEE1E1EE", "k": 21, "loss": 0.07740784875778095, "accuracy": 0.988425925925926}}], "mean": {"winner": {"accuracy": 0.965164162493044, "loss": 0.120886942602951}, "Bump": {"accuracy": 0.9630495269894268, "loss": 0.17464941888702265}, "ReLU": {"accuracy": 0.9535893155258764, "loss": 0.1520260178164977}, "SiLU": {"accuracy": 0.9544796883695048, "loss": 0.1434914501972467}, "Tanh": {"accuracy": 0.9619365609348914, "loss": 0.13001069800059667}}, "folds": [{"winner": {"accuracy": 0.9622222222222222, "loss": 0.131382768739381}, "Bump": {"accuracy": 0.9605555555555556, "loss": 0.18318896696777812}, "ReLU": {"accuracy": 0.9472222222222222, "loss": 0.1690138681825736}, "SiLU": {"accuracy": 0.9477777777777777, "loss": 0.17095524754016067}, "Tanh": {"accuracy": 0.9566666666666666, "loss": 0.146713390965497}}, {"winner": {"accuracy": 0.9616666666666667, "loss": 0.12083926372426955}, "Bump": {"accuracy": 0.9638888888888889, "loss": 0.1592853003717363}, "ReLU": {"accuracy": 0.9522222222222223, "loss": 0.14634028236597746}, "SiLU": {"accuracy": 0.9544444444444445, "loss": 0.13728951422767458}, "Tanh": {"accuracy": 0.9616666666666667, "loss": 0.12320848912775556}}, {"winner": {"accuracy": 0.9615598885793871, "loss": 0.1471150298361376}, "Bump": {"accuracy": 0.9498607242339833, "loss": 0.20409814423931172}, "ReLU": {"accuracy": 0.9454038997214484, "loss": 0.17282915841821098}, "SiLU": {"accuracy": 0.9465181058495822, "loss": 0.15982977683618615}, "Tanh": {"accuracy": 0.9571030640668524, "loss": 0.15165167201637814}}, {"winner": {"accuracy": 0.9632311977715877, "loss": 0.11876692573258668}, "Bump": {"accuracy": 0.9643454038997215, "loss": 0.1811988581148318}, "ReLU": {"accuracy": 0.954874651810585, "loss": 0.15165802669960018}, "SiLU": {"accuracy": 0.9559888579387187, "loss": 0.1449441108227923}, "Tanh": {"accuracy": 0.9604456824512535, "loss": 0.13109793421411142}}, {"winner": {"accuracy": 0.977158774373259, "loss": 0.08630162150812462}, "Bump": {"accuracy": 0.9766016713091923, "loss": 0.14549483468695532}, "ReLU": {"accuracy": 0.9682451253481895, "loss": 0.12025727120187665}, "SiLU": {"accuracy": 0.9676880222841225, "loss": 0.10437937631882557}, "Tanh": {"accuracy": 0.973816155988858, "loss": 0.09735442572912407}}], "test_size": 1797, "words": ["111E11EEExx1EEE11E1EE", "1111E11EEExx1EEE1E1EE", "1111E11EEExx1EEE1E1EE", "111E11EEExx1EEE11E1EE", "1111E11EEExx1EEE1E1EE"]}, "distinct": {"profile": {"weights": "winner-42.pt", "rpn": "111E1EExx1EEE11Ex1EEE", "split_seed": 2027, "fold": 0, "test_size": 360, "preactivation_range": [-4.828529761726823, 4.573027691237859], "reference": "activation", "torch": "2.16.0", "dtype": "float64", "variants": {"activation": {"milliseconds": 1.1899168603122234, "max_logit_error": 0.0, "changed_predictions": 0, "correct": 347}, "activation_unchecked": {"milliseconds": 0.6567081436514854, "max_logit_error": 0.0, "changed_predictions": 0, "correct": 347}, "activation_fused": {"milliseconds": 0.8771666325628757, "max_logit_error": 2.6645352591003757e-15, "changed_predictions": 0, "correct": 347}, "activation_fused_unchecked": {"milliseconds": 0.4793326370418072, "max_logit_error": 2.6645352591003757e-15, "changed_predictions": 0, "correct": 347}, "full": {"milliseconds": 154.4127087108791, "max_logit_error": 1.4299672557172016e-13, "changed_predictions": 0, "correct": 347}, "full_unchecked": {"milliseconds": 151.68658271431923, "max_logit_error": 1.4299672557172016e-13, "changed_predictions": 0, "correct": 347}, "full_fused": {"milliseconds": 53.75058436766267, "max_logit_error": 1.5853984791647235e-13, "changed_predictions": 0, "correct": 347}, "full_fused_unchecked": {"milliseconds": 26.358959265053272, "max_logit_error": 1.5853984791647235e-13, "changed_predictions": 0, "correct": 347}, "linear": {"milliseconds": 155.4067083634436, "max_logit_error": 1.5720758028692217e-13, "changed_predictions": 0, "correct": 347}, "direct": {"milliseconds": 0.34233275800943375, "max_logit_error": 5.329070518200751e-15, "changed_predictions": 0, "correct": 347}}}, "rounds": [{"steps": 20, "starts": 1, "entered": 144, "failed": 0, "kept": 29, "leader": {"rpn": "1xx1EEE11E11EEx1EEE1E", "k": 21, "loss": 0.9961047873759641, "accuracy": 0.7986111111111112}}, {"steps": 80, "starts": 2, "entered": 29, "failed": 0, "kept": 6, "leader": {"rpn": "11x111E11EEEEE1E1EE", "k": 19, "loss": 0.206477997287226, "accuracy": 0.9565972222222222}}, {"steps": 250, "starts": 3, "entered": 6, "failed": 0, "kept": 1, "leader": {"rpn": "111E1EExx1EEE11Ex1EEE", "k": 21, "loss": 0.07947599129180906, "accuracy": 0.9872685185185185}}], "mean": {"winner": {"accuracy": 0.9644963828603228, "loss": 0.12485414303242211}, "Bump": {"accuracy": 0.9630495269894268, "loss": 0.17464941888702265}, "ReLU": {"accuracy": 0.9535893155258764, "loss": 0.1520260178164977}, "SiLU": {"accuracy": 0.9544796883695048, "loss": 0.1434914501972467}, "Tanh": {"accuracy": 0.9619365609348914, "loss": 0.13001069800059667}}, "folds": [{"winner": {"accuracy": 0.965, "loss": 0.1343899064424202}, "Bump": {"accuracy": 0.9605555555555556, "loss": 0.18318896696777812}, "ReLU": {"accuracy": 0.9472222222222222, "loss": 0.1690138681825736}, "SiLU": {"accuracy": 0.9477777777777777, "loss": 0.17095524754016067}, "Tanh": {"accuracy": 0.9566666666666666, "loss": 0.146713390965497}}, {"winner": {"accuracy": 0.9638888888888889, "loss": 0.11937057128468442}, "Bump": {"accuracy": 0.9638888888888889, "loss": 0.1592853003717363}, "ReLU": {"accuracy": 0.9522222222222223, "loss": 0.14634028236597746}, "SiLU": {"accuracy": 0.9544444444444445, "loss": 0.13728951422767458}, "Tanh": {"accuracy": 0.9616666666666667, "loss": 0.12320848912775556}}, {"winner": {"accuracy": 0.9526462395543176, "loss": 0.15522384609966777}, "Bump": {"accuracy": 0.9498607242339833, "loss": 0.20409814423931172}, "ReLU": {"accuracy": 0.9454038997214484, "loss": 0.17282915841821098}, "SiLU": {"accuracy": 0.9465181058495822, "loss": 0.15982977683618615}, "Tanh": {"accuracy": 0.9571030640668524, "loss": 0.15165167201637814}}, {"winner": {"accuracy": 0.9665738161559888, "loss": 0.11945202206043307}, "Bump": {"accuracy": 0.9643454038997215, "loss": 0.1811988581148318}, "ReLU": {"accuracy": 0.954874651810585, "loss": 0.15165802669960018}, "SiLU": {"accuracy": 0.9559888579387187, "loss": 0.1449441108227923}, "Tanh": {"accuracy": 0.9604456824512535, "loss": 0.13109793421411142}}, {"winner": {"accuracy": 0.9743732590529248, "loss": 0.09582308183294894}, "Bump": {"accuracy": 0.9766016713091923, "loss": 0.14549483468695532}, "ReLU": {"accuracy": 0.9682451253481895, "loss": 0.12025727120187665}, "SiLU": {"accuracy": 0.9676880222841225, "loss": 0.10437937631882557}, "Tanh": {"accuracy": 0.973816155988858, "loss": 0.09735442572912407}}], "test_size": 1797, "words": ["111E1EExx1EEE11Ex1EEE", "111E1EExx1EEE11Ex1EEE", "111E1EExx1EEE11Ex1EEE", "111E1EExx1EEE11Ex1EEE", "111E1EExx1EEE11Ex1EEE"]}, "Bump": {"profile": {"weights": "eml_bump.pt", "rpn": "111E1EExx1EEE1E", "split_seed": 42, "fold": 0, "test_size": 360, "preactivation_range": [-6.037053753347069, 5.329274361780249], "reference": "activation", "torch": "2.16.0", "dtype": "float64", "variants": {"activation": {"milliseconds": 1.044541597366333, "max_logit_error": 0.0, "changed_predictions": 0, "correct": 353}, "activation_unchecked": {"milliseconds": 0.5000000819563866, "max_logit_error": 0.0, "changed_predictions": 0, "correct": 353}, "activation_fused": {"milliseconds": 0.7132501341402531, "max_logit_error": 1.7763568394002505e-15, "changed_predictions": 0, "correct": 353}, "activation_fused_unchecked": {"milliseconds": 0.3964998759329319, "max_logit_error": 1.7763568394002505e-15, "changed_predictions": 0, "correct": 353}, "full": {"milliseconds": 148.82975025102496, "max_logit_error": 2.3803181647963356e-13, "changed_predictions": 0, "correct": 353}, "full_unchecked": {"milliseconds": 110.43529119342566, "max_logit_error": 2.3803181647963356e-13, "changed_predictions": 0, "correct": 353}, "full_fused": {"milliseconds": 51.46104097366333, "max_logit_error": 2.313704783318826e-13, "changed_predictions": 0, "correct": 353}, "full_fused_unchecked": {"milliseconds": 25.917917024344206, "max_logit_error": 2.313704783318826e-13, "changed_predictions": 0, "correct": 353}, "linear": {"milliseconds": 147.18904113397002, "max_logit_error": 2.170486013142181e-13, "changed_predictions": 0, "correct": 353}, "direct": {"milliseconds": 0.2092495560646057, "max_logit_error": 3.552713678800501e-15, "changed_predictions": 0, "correct": 353}}}}}/*EML_DATA*/;
+const el=id=>document.getElementById(id);
+const number=(n,k=2)=>n.toFixed(k).replace('.',',');
+const labels={search:"Основной поиск",distinct:"Другие формы",Bump:"Bump",Tanh:"Tanh",ReLU:"ReLU",SiLU:"SiLU"};
+
+const notes={search:"Отражение, смещение и растяжение Bump. В двух из пяти разбиений победила кривая с противоположным знаком.",
+distinct:"Bump(x) − ln(exp(e) − x). Область определения ограничена сверху, x < 15,154… Во всех пяти разбиениях отобрана эта форма.",
+Bump:"e / (exp(x) − x). Максимум равен e в точке 0. Исходная активация для сравнения."};
+const formulaNames={
+  '1111E11EEExx1EEE1E1EE':'AffineBump', '111E11EEExx1EEE11E1EE':'−AffineBump',
+  '111E1EExx1EEE11Ex1EEE':'LogBump','111E1EExx1EEE1E':'Bump'
+};
+let key="search",word;
+function evaluate(x){
+  const stack=[];
+  for(const token of word){
+    if(token==='E'){
+      const [b,db]=stack.pop(), [a,da]=stack.pop();
+      stack.push([Math.exp(a)-Math.log(b), Math.exp(a)*da-db/b]);
+    } else stack.push(token==='1'?[1,0]:[x,1]);
+  }
+  return stack[0];
+}
+function plot(){
+  const X=x=>31+27*(x+8),Y=y=>101-29*y;
+  const x=Number(el("x").value), [y,slope]=evaluate(x);
+  let svg='';
+  for(let n=-3;n<=3;n++){
+    svg+='<path stroke="'+(n?'#e4ebee':'#a0b2bd')+'" d="M31 '+Y(n)+'H463"/><text fill="#61778a" x="19" y="'+(Y(n)+4)+'" text-anchor="end" font-size="12">'+n+'</text>';
+  }
+  for(let n=-8;n<=8;n+=2){
+    svg+='<path stroke="'+(n?'#edf1f3':'#a0b2bd')+'" d="M'+X(n)+' 14V188"/><text fill="#61778a" x="'+X(n)+'" y="211" text-anchor="middle" font-size="12">'+n+'</text>';
+  }
+  svg+='<path stroke="#92a4b0" stroke-dasharray="3 4" d="M'+X(x)+' 10V194"/>';
+  const pts=Array.from({length:401},(_,i)=>[-8+i/25,...evaluate(-8+i/25)]);
+  for(const [i,color] of [[2,'#ab4d14'],[1,'#007267']]){
+    const path=pts.map(p=>X(p[0])+','+Y(p[i])).join(' ');
+    svg+='<polyline stroke="'+color+'" stroke-width="'+(i===1?3:2)+'" fill="none" stroke-dasharray="'+(i===1?'none':'6 4')+'" points="'+path+'"/>';
+    svg+='<circle fill="'+color+'" stroke="white" stroke-width="2" r="5" cx="'+X(x)+'" cy="'+Y(i===1?y:slope)+'"/>';
+  }
+  el("curve").innerHTML=svg;
+  el("at").textContent='x = '+number(x);
+  el("value").textContent='━  f(x) = '+number(y,3);
+  el("slope").textContent="┄  f′(x) = "+number(slope,3);
+}
+function row(parent,values,active=false){
+  const tr=el(parent).insertRow();
+  if(active)tr.className="active";
+  for(const value of values)tr.insertCell().textContent=value;
+}
+function draw(){
+  const d=data[key],p=d.profile,fold=Number(el('fold').value);
+  for(const b of document.querySelectorAll('button'))b.setAttribute("aria-pressed",b.dataset.key===key);
+  word=fold && d.words ? d.words[fold-1] : p.rpn;
+  el('name').textContent=formulaNames[word] || 'EML';
+  el('length').textContent='K = '+word.length;
+  el('word').textContent=word;
+  el('info').textContent=notes[key];
+  el('results').replaceChildren();
+  for(const k of Object.keys(labels)){
+    const run=k==='distinct'?data.distinct:data.search;
+    const scores=(fold?run.folds[fold-1]:run.mean)[['search','distinct'].includes(k)?'winner':k];
+    row('results',[labels[k],number(scores.accuracy*100)+' %',number(scores.loss,4)],k===key);
+  }
+  el('stages').textContent=d.rounds?'Отбор на отдельном разбиении 2027 · '+[...d.rounds.map(r=>r.entered),1].join(' → '):'Bump задана заранее и не требует отбора.';
+  el("times").replaceChildren();
+  el("title").textContent="Скорость на отдельном разбиении · "+(formulaNames[p.rpn]||"EML");
+  for(const [id,title] of [['activation','EML в активации'],['full','Полный EML'],['linear','EML в линейных слоях']]){
+    row('times',[title,...['','_unchecked','_fused','_fused_unchecked'].map(s=>p.variants[id+s]?.milliseconds!=null?number(p.variants[id+s].milliseconds,3):'—')],id==='activation');
+  }
+  const changes=Object.values(p.variants).filter(m=>m.changed_predictions===0).length;
+  el('status').textContent=changes+' из '+Object.keys(p.variants).length+' режимов совпали по классам';
+  el('detail').textContent=(p.variants.direct?.milliseconds!=null?'Прямое вычисление в PyTorch заняло '+number(p.variants.direct.milliseconds,3)+' мс. ':'')+'Для замера взяты веса запуска 42 и разбиение '+p.split_seed+'.';
+  plot();
+}
+for(let i=0;i<6;i++)el("fold").add(new Option(i?"Часть "+i:"Все части",i));
+document.querySelectorAll('button').forEach(b=>b.onclick=()=>{key=b.dataset.key;draw()});
+el('x').oninput=plot;
+el('fold').onchange=draw;
+draw();
+</script>
+</html>

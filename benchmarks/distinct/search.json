@@ -1,0 +1,233 @@
+{
+  "winner": "111E1EExx1EEE11Ex1EEE",
+  "rounds": [
+    {
+      "steps": 20,
+      "starts": 1,
+      "entered": 144,
+      "failed": 0,
+      "kept": 29,
+      "leader": {
+        "rpn": "1xx1EEE11E11EEx1EEE1E",
+        "k": 21,
+        "loss": 0.9961047873759641,
+        "accuracy": 0.7986111111111112
+      }
+    },
+    {
+      "steps": 80,
+      "starts": 2,
+      "entered": 29,
+      "failed": 0,
+      "kept": 6,
+      "leader": {
+        "rpn": "11x111E11EEEEE1E1EE",
+        "k": 19,
+        "loss": 0.206477997287226,
+        "accuracy": 0.9565972222222222
+      }
+    },
+    {
+      "steps": 250,
+      "starts": 3,
+      "entered": 6,
+      "failed": 0,
+      "kept": 1,
+      "leader": {
+        "rpn": "111E1EExx1EEE11Ex1EEE",
+        "k": 21,
+        "loss": 0.07947599129180906,
+        "accuracy": 0.9872685185185185
+      }
+    }
+  ],
+  "finalists": [
+    {
+      "rpn": "111E1EExx1EEE11Ex1EEE",
+      "k": 21,
+      "loss": 0.07947599129180906,
+      "accuracy": 0.9872685185185185
+    },
+    {
+      "rpn": "11xx1EEE11111EEE1EEEE",
+      "k": 21,
+      "loss": 0.08765448631794816,
+      "accuracy": 0.9849537037037037
+    },
+    {
+      "rpn": "1x111E11EEEEE11Ex1EEE",
+      "k": 21,
+      "loss": 0.08916504111819175,
+      "accuracy": 0.9791666666666666
+    },
+    {
+      "rpn": "1111EE1x1EE1EEx1EEE1E",
+      "k": 21,
+      "loss": 0.08975560465859617,
+      "accuracy": 0.9780092592592593
+    },
+    {
+      "rpn": "11x111E11EEEEE1E1EE",
+      "k": 19,
+      "loss": 0.09566676668527506,
+      "accuracy": 0.9745370370370371
+    },
+    {
+      "rpn": "1xx1EEE11E11EEx1EEE1E",
+      "k": 21,
+      "loss": 0.12555079397931254,
+      "accuracy": 0.9675925925925927
+    }
+  ],
+  "max_k": 21,
+  "distinct": true,
+  "split_seed": 2027,
+  "fold": 0,
+  "train_size": 1149,
+  "validation_size": 288,
+  "torch": "2.16.0",
+  "sklearn": "1.10.0",
+  "evaluation": {
+    "steps": 250,
+    "test_size": 360,
+    "runs": [
+      {
+        "seed": 42,
+        "winner": {
+          "correct": 347,
+          "loss": 0.16039959275670673
+        },
+        "Bump": {
+          "correct": 339,
+          "loss": 0.22962142576984307
+        },
+        "ReLU": {
+          "correct": 337,
+          "loss": 0.22932464783122333
+        },
+        "SiLU": {
+          "correct": 342,
+          "loss": 0.21678954825890734
+        },
+        "Tanh": {
+          "correct": 341,
+          "loss": 0.19577007578681832
+        }
+      },
+      {
+        "seed": 43,
+        "winner": {
+          "correct": 347,
+          "loss": 0.16528132104296242
+        },
+        "Bump": {
+          "correct": 343,
+          "loss": 0.21919139185304065
+        },
+        "ReLU": {
+          "correct": 344,
+          "loss": 0.19971521742428094
+        },
+        "SiLU": {
+          "correct": 345,
+          "loss": 0.2019383144170856
+        },
+        "Tanh": {
+          "correct": 346,
+          "loss": 0.15733899050025893
+        }
+      },
+      {
+        "seed": 44,
+        "winner": {
+          "correct": 340,
+          "loss": 0.16108308352520423
+        },
+        "Bump": {
+          "correct": 342,
+          "loss": 0.20054507641973832
+        },
+        "ReLU": {
+          "correct": 341,
+          "loss": 0.18646592943969068
+        },
+        "SiLU": {
+          "correct": 344,
+          "loss": 0.15461976285135928
+        },
+        "Tanh": {
+          "correct": 340,
+          "loss": 0.16686175586057334
+        }
+      },
+      {
+        "seed": 45,
+        "winner": {
+          "correct": 344,
+          "loss": 0.13989308568893108
+        },
+        "Bump": {
+          "correct": 339,
+          "loss": 0.22911273595001547
+        },
+        "ReLU": {
+          "correct": 340,
+          "loss": 0.20143026272639172
+        },
+        "SiLU": {
+          "correct": 341,
+          "loss": 0.18979158289863302
+        },
+        "Tanh": {
+          "correct": 344,
+          "loss": 0.14667061506669724
+        }
+      },
+      {
+        "seed": 46,
+        "winner": {
+          "correct": 341,
+          "loss": 0.19589280802520537
+        },
+        "Bump": {
+          "correct": 341,
+          "loss": 0.2204931822888339
+        },
+        "ReLU": {
+          "correct": 344,
+          "loss": 0.21199225177988248
+        },
+        "SiLU": {
+          "correct": 344,
+          "loss": 0.215970287390476
+        },
+        "Tanh": {
+          "correct": 345,
+          "loss": 0.1815274108289114
+        }
+      }
+    ],
+    "mean": {
+      "winner": {
+        "accuracy": 0.9550000000000001,
+        "loss": 0.16450997820780197
+      },
+      "Bump": {
+        "accuracy": 0.9466666666666667,
+        "loss": 0.21979276245629428
+      },
+      "ReLU": {
+        "accuracy": 0.9477777777777777,
+        "loss": 0.20578566184029384
+      },
+      "SiLU": {
+        "accuracy": 0.9533333333333333,
+        "loss": 0.19582189916329223
+      },
+      "Tanh": {
+        "accuracy": 0.9533333333333333,
+        "loss": 0.16963376960865184
+      }
+    }
+  }
+}

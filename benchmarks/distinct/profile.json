@@ -1,0 +1,76 @@
+{
+  "weights": "winner-42.pt",
+  "rpn": "111E1EExx1EEE11Ex1EEE",
+  "split_seed": 2027,
+  "fold": 0,
+  "test_size": 360,
+  "preactivation_range": [
+    -4.828529761726823,
+    4.573027691237859
+  ],
+  "reference": "activation",
+  "torch": "2.16.0",
+  "dtype": "float64",
+  "variants": {
+    "activation": {
+      "milliseconds": 1.1899168603122234,
+      "max_logit_error": 0.0,
+      "changed_predictions": 0,
+      "correct": 347
+    },
+    "activation_unchecked": {
+      "milliseconds": 0.6567081436514854,
+      "max_logit_error": 0.0,
+      "changed_predictions": 0,
+      "correct": 347
+    },
+    "activation_fused": {
+      "milliseconds": 0.8771666325628757,
+      "max_logit_error": 2.6645352591003757e-15,
+      "changed_predictions": 0,
+      "correct": 347
+    },
+    "activation_fused_unchecked": {
+      "milliseconds": 0.4793326370418072,
+      "max_logit_error": 2.6645352591003757e-15,
+      "changed_predictions": 0,
+      "correct": 347
+    },
+    "full": {
+      "milliseconds": 154.4127087108791,
+      "max_logit_error": 1.4299672557172016e-13,
+      "changed_predictions": 0,
+      "correct": 347
+    },
+    "full_unchecked": {
+      "milliseconds": 151.68658271431923,
+      "max_logit_error": 1.4299672557172016e-13,
+      "changed_predictions": 0,
+      "correct": 347
+    },
+    "full_fused": {
+      "milliseconds": 53.75058436766267,
+      "max_logit_error": 1.5853984791647235e-13,
+      "changed_predictions": 0,
+      "correct": 347
+    },
+    "full_fused_unchecked": {
+      "milliseconds": 26.358959265053272,
+      "max_logit_error": 1.5853984791647235e-13,
+      "changed_predictions": 0,
+      "correct": 347
+    },
+    "linear": {
+      "milliseconds": 155.4067083634436,
+      "max_logit_error": 1.5720758028692217e-13,
+      "changed_predictions": 0,
+      "correct": 347
+    },
+    "direct": {
+      "milliseconds": 0.34233275800943375,
+      "max_logit_error": 5.329070518200751e-15,
+      "changed_predictions": 0,
+      "correct": 347
+    }
+  }
+}

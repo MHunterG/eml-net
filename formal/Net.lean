@@ -23,6 +23,11 @@ def hyperbolic (a : T) :=
 
 def bump (a : T) := E (eml const_0 (F1b a a))
 
+def scaledArg (a : T) := eml (eml one (F1b const_e one)) (F1b a a)
+def affineBump (a : T) := F1b one (E (scaledArg a))
+def negAffineBump (a : T) := F1b (scaledArg a) const_e
+def logBump (a : T) := eml (eml const_0 (F1b a a)) (F1b const_e a)
+
 section
 variable {V : T → ℝ → Prop} (h : StrictVal V) {a b : T} {u v : ℝ}
 include h
@@ -67,6 +72,41 @@ theorem bump_ok (ha : V a u) : V (bump a) (exp 1 / (exp u - u)) := by
   have pos := exp_sub_self_pos u
   refine val_congr (val_E h (h.eml (val_const_0 h) (val_F1b h ha ha) pos)) ?_
   rw [exp_zero, exp_sub, exp_log pos]
+
+theorem scaled_ok (ha : V a u) :
+    V (scaledArg a) (exp (exp 1 - log (exp (exp 1) - 1)) - log (exp u - u)) := by
+  have hp : 0 < exp (exp 1) - 1 := sub_pos.mpr (one_lt_exp_iff.mpr (exp_pos 1))
+  have hg := exp_sub_self_pos u
+  have hc := h.eml h.one (val_F1b h (val_const_e h) h.one) hp
+  exact h.eml hc (val_F1b h ha ha) hg
+
+omit h in
+theorem scaled_eq (u : ℝ) :
+    exp (exp (exp 1 - log (exp (exp 1) - 1)) - log (exp u - u)) =
+    exp (1 / (exp (exp 1) - 1)) * (exp 1 / (exp u - u)) := by
+  have hp : 0 < exp (exp 1) - 1 := sub_pos.mpr (one_lt_exp_iff.mpr (exp_pos 1))
+  have hg := exp_sub_self_pos u
+  have eq : exp (exp 1) / (exp (exp 1) - 1) = 1 / (exp (exp 1) - 1) + 1 := by
+    field_simp
+    ring
+  rw [exp_sub (exp 1) (log _), exp_log hp, exp_sub, exp_log hg, eq, exp_add, mul_div_assoc]
+
+theorem affineBump_ok (ha : V a u) :
+    V (affineBump a) (exp 1 - exp (1 / (exp (exp 1) - 1)) * (exp 1 / (exp u - u))) := by
+  refine val_congr (val_F1b h h.one (val_E h (scaled_ok h ha))) ?_
+  rw [scaled_eq u]
+
+theorem negAffineBump_ok (ha : V a u) :
+    V (negAffineBump a) (-(exp 1 - exp (1 / (exp (exp 1) - 1)) * (exp 1 / (exp u - u)))) := by
+  refine val_congr (val_F1b h (scaled_ok h ha) (val_const_e h)) ?_
+  rw [scaled_eq u, neg_sub]
+
+theorem logBump_ok (ha : V a u) (hu : u < exp (exp 1)) :
+    V (logBump a) (exp 1 / (exp u - u) - log (exp (exp 1) - u)) := by
+  have hg := exp_sub_self_pos u
+  refine val_congr (h.eml (h.eml (val_const_0 h) (val_F1b h ha ha) hg)
+    (val_F1b h (val_const_e h) ha) (sub_pos.mpr hu)) ?_
+  rw [exp_zero, exp_sub, exp_log hg]
 end
 
 variable (ρ : Fin 2 → ℝ)
@@ -77,6 +117,15 @@ theorem MUL : evalR (prod x y) ρ = some (ρ 0 * ρ 1) :=
   prod_ok (strictVal_evalR ρ) (evalR_var 0) (evalR_var 1)
 theorem BUMP : evalR (bump x) ρ = some (exp 1 / (exp (ρ 0) - ρ 0)) :=
   bump_ok (strictVal_evalR ρ) (evalR_var 0)
+theorem AFFINE_BUMP : evalR (affineBump x) ρ =
+    some (exp 1 - exp (1 / (exp (exp 1) - 1)) * (exp 1 / (exp (ρ 0) - ρ 0))) :=
+  affineBump_ok (strictVal_evalR ρ) (evalR_var 0)
+theorem NEG_AFFINE_BUMP : evalR (negAffineBump x) ρ =
+    some (-(exp 1 - exp (1 / (exp (exp 1) - 1)) * (exp 1 / (exp (ρ 0) - ρ 0)))) :=
+  negAffineBump_ok (strictVal_evalR ρ) (evalR_var 0)
+theorem LOG_BUMP (h : ρ 0 < exp (exp 1)) : evalR (logBump x) ρ =
+    some (exp 1 / (exp (ρ 0) - ρ 0) - log (exp (exp 1) - ρ 0)) :=
+  logBump_ok (strictVal_evalR ρ) (evalR_var 0) h
 theorem SIGMOID : evalR (sig x) ρ = some (1 / (1 + exp (-(ρ 0)))) :=
   sig_ok (strictVal_evalR ρ) (evalR_var 0)
 theorem TANH : evalR (hyperbolic x) ρ = some (Real.tanh (ρ 0)) :=
