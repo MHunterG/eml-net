@@ -1,0 +1,172 @@
+<!doctype html>
+<html lang="ru">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>EML Net · Длинное обучение</title>
+<style>
+*{box-sizing:border-box}
+:root{--ink:#172838;--dim:#516779;--line:#d5dfe6;--teal:#007267;--gold:#ab4d14}
+body{margin:0;background:#f1f5f7;color:var(--ink);font:15px/1.5 system-ui,sans-serif;font-variant-numeric:tabular-nums}
+main{width:min(1120px,94%);margin:26px auto 44px}
+header,.row,nav{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+header{font-weight:650;letter-spacing:1.55px;font-size:12px;color:var(--teal);border-bottom:1px solid var(--line);padding-bottom:14px}
+h1,h2,p{margin:0}
+h1{font-size:clamp(28px,4vw,40px);margin-top:16px;letter-spacing:-.04em}
+h2{font-size:19px;letter-spacing:-.02em}
+p,small{color:var(--dim);font-size:14px}
+button,select{border:1px solid var(--line);background:white;border-radius:8px;font:inherit;color:inherit;padding:8px 14px;cursor:pointer}
+button[aria-pressed=true]{color:white;background:var(--teal);border-color:var(--teal)}
+button:hover,select:hover{border-color:var(--teal)}
+nav{margin:20px 0 16px}
+nav>div{display:flex;gap:7px;flex-wrap:wrap}
+.grid{display:grid;grid-template-columns:1.45fr 1fr;gap:16px}
+section{min-width:0;background:white;border:1px solid var(--line);border-radius:16px;padding:20px}
+#curve{width:100%;height:auto;display:block;margin:12px 0 4px}
+.f{color:var(--teal);font-weight:650}
+.g{color:var(--gold);font-weight:650}
+table{width:100%;font-size:14px;border-collapse:collapse;margin:15px 0}
+td,th{text-align:right;border-bottom:1px solid #e8edef;padding:9px 5px}
+th{font-size:12px;color:var(--dim);font-weight:550;line-height:1.3}
+th:first-child,td:first-child{text-align:left}
+.active{color:var(--teal);background:#e2f6f1;font-weight:650}
+.note{margin-top:9px;font-size:13px}
+#status{background:#e2f6f1;border-radius:6px;color:var(--teal);padding:4px 8px;letter-spacing:.5px}
+#bar{height:5px;background:#dce7ea;border-radius:3px;margin-top:18px}
+#bar div{height:100%;background:var(--teal);border-radius:3px}
+#detail{font-size:15px;color:var(--ink);font-weight:500;line-height:1.5}
+.bottom{margin-top:16px}
+#zoom{font-size:13px;padding:5px 9px}
+@media(max-width:900px){.grid{grid-template-columns:1fr}section{padding:14px}main{margin-top:16px}}
+@media(max-width:550px){header{font-size:10px;letter-spacing:1px}nav button,select{font-size:13px;padding:8px 9px}table{font-size:13px}th,td{padding:8px 3px}th{font-size:11px}.row{font-size:13px;gap:7px}nav{align-items:flex-start}}
+</style>
+<main>
+<header><span>EML NET &nbsp; / &nbsp; WIKITEXT-2</span><span id="status"></span></header>
+<h1>AffineBump и GELU при долгом обучении</h1>
+<p id="info"></p>
+<div id="bar"><div></div></div>
+<nav><div id="seeds"></div>
+<select id="target" aria-label="Цели тестирования"><option value="test">Тест · все символы</option><option value="without_unk">Тест · без меток &lt;unk&gt;</option></select></nav>
+<div class="grid">
+<section>
+<div class="row"><h2>Ошибка на валидации</h2><button id="zoom">Последние 2 000 шагов</button></div>
+<svg id="curve" role="img" aria-label="Ошибка на валидации по шагам обучения" viewBox="0 0 580 280"></svg>
+<div class="row"><span class="f">━ AffineBump</span><span class="g">┄ GELU</span><small>Шаги AdamW</small></div>
+<p class="note" id="detail"></p>
+<p class="note">По вертикали — биты на символ. Чем меньше, тем лучше предсказание вероятности следующего символа. График строится на отдельном валидационном отрывке.</p>
+</section>
+<section>
+<h2>Итог на тесте</h2>
+<table><thead><tr><th>Активация</th><th>Бит/символ ↓</th><th>Точность ↑</th></tr></thead><tbody id="results"></tbody></table>
+<p id="summary"></p>
+<p id="mask" class="note"></p>
+<h2 style="margin-top:20px">Последние замеры</h2>
+<table><thead><tr><th>Старт</th><th>Шаг</th><th>Валидация</th></tr></thead><tbody id="list"></tbody></table>
+</section>
+</div>
+<section class="bottom">
+<h2>Разница на одинаковых шагах</h2>
+<table><thead><tr><th>Шаг</th><th>AffineBump</th><th>GELU</th><th>GELU − AffineBump</th></tr></thead><tbody id="compare"></tbody></table>
+<p>Положительная разница означает меньшую ошибку у AffineBump. В таблице и на графике показаны результаты валидации. Для каждого старта одинаковы начальные веса, примеры и расписание скорости обучения.</p>
+</section>
+<section class="bottom" id="extra" hidden>
+<h2>Дополнительная проверка</h2>
+<p class="note" id="extraSize"></p>
+<table><thead><tr><th>Шаг</th><th>AffineBump</th><th>GELU</th><th>Снижение ошибки</th></tr></thead><tbody id="spaced"></tbody></table>
+<p>Здесь взят один блок из шести по всей валидационной части. Это более широкий срез того же текста. График выше построен по первым 18 432 целевым символам.</p>
+</section>
+<p id="footer" class="note"></p>
+</main>
+<script>
+const data=/*SCALE_DATA*/{"config": {"model": {"width": 512, "layers": 5, "heads": 8, "context": 96}, "vocab": 283, "steps": 8000, "batch": 6, "seeds": [101, 102, 103], "activations": ["GELU", "AffineBump"], "hashes": {"train": "9e9fa1ad55b1c2c95b08e37dd8e653f638fac2c6de904b79e813611eefbc985f", "valid": "f0737ed31fc1329026e95cb8b98e19c2a182c39c240ab909dc31abf2f8af58e8", "test": "d790b833ef8cf03a90db7bf1271b7520b83c45ce07ba3c1a9699df81e239eca0"}, "device": "mps", "torch": "2.16.0", "train_chars": 10780437, "validation_targets": 18432, "peak": 0.00075, "decay_end": 6000, "window_seed_offset": 5000}, "runs": [{"name": "GELU", "seed": 101, "params": 10854171, "init_sha256": "6bbe48f681909f7567eef34763152b6294caf6aded6cef50b4f0ebc03c8bee65", "history": [{"step": 500, "lr": 0.000747951603594808, "validation": {"loss": 2.1227279239230685, "bpc": 3.0624490490003358, "perplexity": 8.353895223519965, "accuracy": 0.40234375}, "train_s": 25.83483549999073}, {"step": 1000, "lr": 0.0007251917476849957, "validation": {"loss": 1.9578740861680772, "bpc": 2.8246152347996962, "perplexity": 7.084250538927505, "accuracy": 0.4411349826388889}, "train_s": 50.572106750216335}, {"step": 1500, "lr": 0.0006788349219212829, "validation": {"loss": 1.8238667647043865, "bpc": 2.631283536681216, "perplexity": 6.195769774237313, "accuracy": 0.4753689236111111}, "train_s": 75.33530129119754}, {"step": 2000, "lr": 0.0006123793977744308, "validation": {"loss": 1.7236076990763347, "bpc": 2.486640279895465, "perplexity": 5.604712148896858, "accuracy": 0.5024956597222222}, "train_s": 99.95488599920645}, {"step": 3000, "lr": 0.00044037052909691216, "validation": {"loss": 1.5954938994513617, "bpc": 2.301811136507074, "perplexity": 4.930763772343034, "accuracy": 0.5430772569444444}, "train_s": 149.93844087421894}, {"step": 4000, "lr": 0.00026010749157007494, "validation": {"loss": 1.490460263358222, "bpc": 2.1502796305889653, "perplexity": 4.439138221542497, "accuracy": 0.5664605034722222}, "train_s": 199.57185212429613}, {"step": 5000, "lr": 0.00012497719951706467, "validation": {"loss": 1.4324207835727267, "bpc": 2.066546360926656, "perplexity": 4.1888271721605195, "accuracy": 0.5850694444444444}, "train_s": 249.56910037389025}, {"step": 6000, "lr": 7.500000000000001e-05, "validation": {"loss": 1.4050424893697102, "bpc": 2.027047831651965, "perplexity": 4.075699911508921, "accuracy": 0.5927734375}, "train_s": 298.79449924919754}, {"step": 7000, "lr": 7.500000000000001e-05, "validation": {"loss": 1.3808217975828383, "bpc": 1.992104759724145, "perplexity": 3.978169534639424, "accuracy": 0.5969509548611112}, "train_s": 348.7470204993151}, {"step": 8000, "lr": 7.500000000000001e-05, "validation": {"loss": 1.3718958033455744, "bpc": 1.9792272721030408, "perplexity": 3.942818422919667, "accuracy": 0.6005316840277778}, "train_s": 398.0989682073705}], "weights_sha256": "b42f3afe5b8bf53c408c51f593dee2d5a4a9f90f0a97291328a0aedffb8a31ab", "test": {"loss": 1.3167447725927024, "bpc": 1.8996611535359578, "perplexity": 3.7312555014856468, "accuracy": 0.610578980205049, "targets": 1255017, "correct": 766287}, "without_unk": {"loss": 1.359277047490105, "bpc": 1.9610222556081667, "perplexity": 3.893377557016163, "accuracy": 0.5973448737708102, "targets": 1178927, "correct": 704226}}, {"name": "AffineBump", "seed": 101, "params": 10854171, "init_sha256": "6bbe48f681909f7567eef34763152b6294caf6aded6cef50b4f0ebc03c8bee65", "history": [{"step": 500, "lr": 0.000747951603594808, "validation": {"loss": 2.055246008767022, "bpc": 2.965093224655018, "perplexity": 7.808758659450799, "accuracy": 0.4191080729166667}, "train_s": 28.676758750341833}, {"step": 1000, "lr": 0.0007251917476849957, "validation": {"loss": 1.8792364332411025, "bpc": 2.711165082894802, "perplexity": 6.548502733696662, "accuracy": 0.4656575520833333}, "train_s": 57.63398470822722}, {"step": 1500, "lr": 0.0006788349219212829, "validation": {"loss": 1.761957327524821, "bpc": 2.5419670986780303, "perplexity": 5.823825379473529, "accuracy": 0.4988064236111111}, "train_s": 86.68363704206422}, {"step": 2000, "lr": 0.0006123793977744308, "validation": {"loss": 1.66260822614034, "bpc": 2.398636642793865, "perplexity": 5.273046221169232, "accuracy": 0.5198025173611112}, "train_s": 114.52366412617266}, {"step": 3000, "lr": 0.00044037052909691216, "validation": {"loss": 1.544611718919542, "bpc": 2.228403666984201, "perplexity": 4.686151729672236, "accuracy": 0.5594075520833334}, "train_s": 170.20946866786107}, {"step": 4000, "lr": 0.00026010749157007494, "validation": {"loss": 1.4474840429094102, "bpc": 2.0882780504713137, "perplexity": 4.2524021835105685, "accuracy": 0.5788302951388888}, "train_s": 224.72619683481753}, {"step": 5000, "lr": 0.00012497719951706467, "validation": {"loss": 1.3959569136301677, "bpc": 2.013940116588906, "perplexity": 4.038837542767751, "accuracy": 0.5931532118055556}, "train_s": 279.35995558509603}, {"step": 6000, "lr": 7.500000000000001e-05, "validation": {"loss": 1.3719064791997273, "bpc": 1.9792426741048845, "perplexity": 3.9428605160987917, "accuracy": 0.59765625}, "train_s": 334.1691488348879}, {"step": 7000, "lr": 7.500000000000001e-05, "validation": {"loss": 1.3504606617821588, "bpc": 1.9483028996687484, "perplexity": 3.8592029085700883, "accuracy": 0.6047634548611112}, "train_s": 389.70615616906434}, {"step": 8000, "lr": 7.500000000000001e-05, "validation": {"loss": 1.340470062361823, "bpc": 1.9338895114295218, "perplexity": 3.8208391159677904, "accuracy": 0.6057400173611112}, "train_s": 444.0776949599385}], "weights_sha256": "c09265b3591b0d5f31cc554ed1204d455ef8c1c427579d2dfe9cccc705073e9e", "test": {"loss": 1.279917033064129, "bpc": 1.8465299563509343, "perplexity": 3.5963413357702336, "accuracy": 0.620219487066709, "targets": 1255017, "correct": 778386}, "without_unk": {"loss": 1.3200209908141125, "bpc": 1.904387737316856, "perplexity": 3.7434999555478456, "accuracy": 0.6076101404073365, "targets": 1178927, "correct": 716328}}, {"name": "GELU", "seed": 102, "params": 10854171, "init_sha256": "fc94b483286b89ffdc15d728e48443a35bf60db996ca5c2e27d5a1e44f7f1c68", "history": [{"step": 500, "lr": 0.000747951603594808, "validation": {"loss": 2.146199862162272, "bpc": 3.0963118978980866, "perplexity": 8.552296660680161, "accuracy": 0.3886176215277778}, "train_s": 26.714222666807473}, {"step": 1000, "lr": 0.0007251917476849957, "validation": {"loss": 1.9661651187472873, "bpc": 2.836576666385571, "perplexity": 7.14323045528683, "accuracy": 0.4400499131944444}, "train_s": 54.759804708883166}, {"step": 1500, "lr": 0.0006788349219212829, "validation": {"loss": 1.827948702706231, "bpc": 2.6371725283936938, "perplexity": 6.221112210267376, "accuracy": 0.4683702256944444}, "train_s": 81.79303020890802}, {"step": 2000, "lr": 0.0006123793977744308, "validation": {"loss": 1.7333747810787625, "bpc": 2.5007312006643234, "perplexity": 5.659722037793953, "accuracy": 0.5028211805555556}, "train_s": 108.84084733389318}, {"step": 3000, "lr": 0.00044037052909691216, "validation": {"loss": 1.6099561585320368, "bpc": 2.322675765962815, "perplexity": 5.002591902053234, "accuracy": 0.5341254340277778}, "train_s": 161.95197770930827}, {"step": 4000, "lr": 0.00026010749157007494, "validation": {"loss": 1.5023452970716689, "bpc": 2.167426109788153, "perplexity": 4.492212297814639, "accuracy": 0.5654839409722222}, "train_s": 213.74125883402303}, {"step": 5000, "lr": 0.00012497719951706467, "validation": {"loss": 1.4486940966712103, "bpc": 2.0900237890326716, "perplexity": 4.257550933273175, "accuracy": 0.5782877604166666}, "train_s": 264.5028094588779}, {"step": 6000, "lr": 7.500000000000001e-05, "validation": {"loss": 1.4125365681118436, "bpc": 2.0378595018892725, "perplexity": 4.10635826213788, "accuracy": 0.5866427951388888}, "train_s": 315.6760833747685}, {"step": 7000, "lr": 7.500000000000001e-05, "validation": {"loss": 1.39107166396247, "bpc": 2.0068921911198143, "perplexity": 4.019154929389165, "accuracy": 0.5947265625}, "train_s": 367.511496250052}, {"step": 8000, "lr": 7.500000000000001e-05, "validation": {"loss": 1.381653004222446, "bpc": 1.9933039374210608, "perplexity": 3.9814775902185198, "accuracy": 0.5992838541666666}, "train_s": 418.265902957879}], "weights_sha256": "3698ca52b7eb2a477d30972aed9f5a3f06bdd8933b1cbe32d09e51579c9f3b19", "test": {"loss": 1.3150045640874943, "bpc": 1.8971505633553811, "perplexity": 3.7247679853794025, "accuracy": 0.6108323632269523, "targets": 1255017, "correct": 766605}, "without_unk": {"loss": 1.3561263478637666, "bpc": 1.9564767568819175, "perplexity": 3.8811299981233893, "accuracy": 0.5976307269237197, "targets": 1178927, "correct": 704563}}, {"name": "AffineBump", "seed": 102, "params": 10854171, "init_sha256": "fc94b483286b89ffdc15d728e48443a35bf60db996ca5c2e27d5a1e44f7f1c68", "history": [{"step": 500, "lr": 0.000747951603594808, "validation": {"loss": 2.089412795172797, "bpc": 3.014385477965742, "perplexity": 8.080169056698079, "accuracy": 0.4074435763888889}, "train_s": 28.825844833161682}, {"step": 1000, "lr": 0.0007251917476849957, "validation": {"loss": 1.8595370451609294, "bpc": 2.6827448734029895, "perplexity": 6.42076355969037, "accuracy": 0.4704861111111111}, "train_s": 58.0029700412415}, {"step": 1500, "lr": 0.0006788349219212829, "validation": {"loss": 1.7271655665503607, "bpc": 2.491773197656382, "perplexity": 5.624688487462909, "accuracy": 0.5069444444444444}, "train_s": 87.40150462416932}, {"step": 2000, "lr": 0.0006123793977744308, "validation": {"loss": 1.6498893366919622, "bpc": 2.3802871640610754, "perplexity": 5.206403637449406, "accuracy": 0.5221354166666666}, "train_s": 117.22249029111117}, {"step": 3000, "lr": 0.00044037052909691216, "validation": {"loss": 1.5388235251108806, "bpc": 2.2200530684807407, "perplexity": 4.659105724514474, "accuracy": 0.5584852430555556}, "train_s": 174.5291036251001}, {"step": 4000, "lr": 0.00026010749157007494, "validation": {"loss": 1.4470930364396837, "bpc": 2.087713947376484, "perplexity": 4.250739791769079, "accuracy": 0.5828450520833334}, "train_s": 228.9133623340167}, {"step": 5000, "lr": 0.00012497719951706467, "validation": {"loss": 1.395354986190796, "bpc": 2.0130717188571494, "perplexity": 4.036407187149841, "accuracy": 0.5939670138888888}, "train_s": 283.10359025001526}, {"step": 6000, "lr": 7.500000000000001e-05, "validation": {"loss": 1.3609734641181097, "bpc": 1.9634696674646706, "perplexity": 3.899987952850392, "accuracy": 0.6026475694444444}, "train_s": 337.1416262080893}, {"step": 7000, "lr": 7.500000000000001e-05, "validation": {"loss": 1.3419168790181477, "bpc": 1.9359768266446769, "perplexity": 3.8263711706112997, "accuracy": 0.6072048611111112}, "train_s": 392.19690437521785}, {"step": 8000, "lr": 7.500000000000001e-05, "validation": {"loss": 1.3414321740468342, "bpc": 1.9352775451862687, "perplexity": 3.8245169588919348, "accuracy": 0.6060112847222222}, "train_s": 446.515843833331}], "weights_sha256": "dcef999f7317742985f48f3770ed0116800b1bddbe4ef8ef32f7c903ba18aa4a", "test": {"loss": 1.2747828876961096, "bpc": 1.8391229502892896, "perplexity": 3.577924514333363, "accuracy": 0.62203221151586, "targets": 1255017, "correct": 780661}, "without_unk": {"loss": 1.3136261855221187, "bpc": 1.8951619834346463, "perplexity": 3.7196373817966757, "accuracy": 0.6094601277263139, "targets": 1178927, "correct": 718509}}, {"name": "GELU", "seed": 103, "params": 10854171, "init_sha256": "02a2c4c43fd380c34f852d52f59a1cad04d3719141de8d005d92748c938cf805", "history": [{"step": 500, "lr": 0.000747951603594808, "validation": {"loss": 2.142889287736681, "bpc": 3.091535748591793, "perplexity": 8.52403046057107, "accuracy": 0.3897026909722222}, "train_s": 26.390908333007246}, {"step": 1000, "lr": 0.0007251917476849957, "validation": {"loss": 1.986056301328871, "bpc": 2.865273576853439, "perplexity": 7.2867403151902375, "accuracy": 0.4288194444444444}, "train_s": 53.18483195779845}, {"step": 1500, "lr": 0.0006788349219212829, "validation": {"loss": 1.876110659705268, "bpc": 2.7066555449157117, "perplexity": 6.5280655547888715, "accuracy": 0.45849609375}, "train_s": 80.04101279191673}, {"step": 2000, "lr": 0.0006123793977744308, "validation": {"loss": 1.7646565967135959, "bpc": 2.5458613209507, "perplexity": 5.8395666873371335, "accuracy": 0.4927300347222222}, "train_s": 106.47880037501454}, {"step": 3000, "lr": 0.00044037052909691216, "validation": {"loss": 1.6217038366529677, "bpc": 2.3396240829298423, "perplexity": 5.061707295933996, "accuracy": 0.5343967013888888}, "train_s": 160.47028187522665}, {"step": 4000, "lr": 0.00026010749157007494, "validation": {"loss": 1.5163369443681505, "bpc": 2.1876117899566547, "perplexity": 4.555507517475786, "accuracy": 0.5583224826388888}, "train_s": 213.35444262530655}, {"step": 5000, "lr": 0.00012497719951706467, "validation": {"loss": 1.448461691538493, "bpc": 2.089688499300223, "perplexity": 4.256561571554301, "accuracy": 0.5804578993055556}, "train_s": 265.91870649997145}, {"step": 6000, "lr": 7.500000000000001e-05, "validation": {"loss": 1.416475945048862, "bpc": 2.043542821460501, "perplexity": 4.122566659703572, "accuracy": 0.58447265625}, "train_s": 318.7920155422762}, {"step": 7000, "lr": 7.500000000000001e-05, "validation": {"loss": 1.3919263945685492, "bpc": 2.0081253067265004, "perplexity": 4.022591692662034, "accuracy": 0.5941297743055556}, "train_s": 374.2010214999318}, {"step": 8000, "lr": 7.500000000000001e-05, "validation": {"loss": 1.3838668664296467, "bpc": 1.996497865448601, "perplexity": 3.99030179716937, "accuracy": 0.5916341145833334}, "train_s": 427.413073791191}], "weights_sha256": "a207622ec6eb1c2856de6fd918b6de8167dda16ed534707aae03a6f1d77c53c0", "test": {"loss": 1.3195106535941459, "bpc": 1.903651476340429, "perplexity": 3.7415899955908665, "accuracy": 0.6094921423375141, "targets": 1255017, "correct": 764923}, "without_unk": {"loss": 1.3626278975256763, "bpc": 1.9658565103372478, "perplexity": 3.906445563579202, "accuracy": 0.5961251205545381, "targets": 1178927, "correct": 702788}}, {"name": "AffineBump", "seed": 103, "params": 10854171, "init_sha256": "02a2c4c43fd380c34f852d52f59a1cad04d3719141de8d005d92748c938cf805", "history": [{"step": 500, "lr": 0.000747951603594808, "validation": {"loss": 2.065164009730021, "bpc": 2.9794018754598683, "perplexity": 7.886591269294098, "accuracy": 0.4076605902777778}, "train_s": 31.378565750084817}, {"step": 1000, "lr": 0.0007251917476849957, "validation": {"loss": 1.8992256323496501, "bpc": 2.740003401320046, "perplexity": 6.680719105974635, "accuracy": 0.4557291666666667}, "train_s": 65.24870050000027}, {"step": 1500, "lr": 0.0006788349219212829, "validation": {"loss": 1.8001000351376004, "bpc": 2.596995393797065, "perplexity": 6.05025267199999, "accuracy": 0.4845920138888889}, "train_s": 98.9841575413011}, {"step": 2000, "lr": 0.0006123793977744308, "validation": {"loss": 1.6881098482343886, "bpc": 2.435427706523573, "perplexity": 5.409246739029139, "accuracy": 0.5155164930555556}, "train_s": 127.39875629125163}, {"step": 3000, "lr": 0.00044037052909691216, "validation": {"loss": 1.5832616223229303, "bpc": 2.2841636909551064, "perplexity": 4.8708166955344385, "accuracy": 0.5447048611111112}, "train_s": 185.37815824942663}, {"step": 4000, "lr": 0.00026010749157007494, "validation": {"loss": 1.481279346677992, "bpc": 2.137034367623583, "perplexity": 4.398569377944256, "accuracy": 0.5715060763888888}, "train_s": 240.21694804169238}, {"step": 5000, "lr": 0.00012497719951706467, "validation": {"loss": 1.4116491476694744, "bpc": 2.0365792248178827, "perplexity": 4.102715812303629, "accuracy": 0.5884331597222222}, "train_s": 297.8349710837938}, {"step": 6000, "lr": 7.500000000000001e-05, "validation": {"loss": 1.3804000086254544, "bpc": 1.9914962468870254, "perplexity": 3.9764919404793293, "accuracy": 0.5989583333333334}, "train_s": 354.793679874856}, {"step": 7000, "lr": 7.500000000000001e-05, "validation": {"loss": 1.362753603193495, "bpc": 1.9660378652808217, "perplexity": 3.906936656793523, "accuracy": 0.6028103298611112}, "train_s": 415.22194724949077}, {"step": 8000, "lr": 7.500000000000001e-05, "validation": {"loss": 1.3529142008887396, "bpc": 1.9518426083704394, "perplexity": 3.86868323925168, "accuracy": 0.6021050347222222}, "train_s": 472.8542209574953}], "weights_sha256": "1b2c95dd06cf4ce25a3fbd8e4838f79f512403c57e5a55b797631e6d5d3d8931", "test": {"loss": 1.2901191954479694, "bpc": 1.8612485654284447, "perplexity": 3.6332195931812317, "accuracy": 0.6173828721045213, "targets": 1255017, "correct": 774826}, "without_unk": {"loss": 1.331810099429088, "bpc": 1.9213958258521826, "perplexity": 3.787893650003653, "accuracy": 0.6044157102178507, "targets": 1178927, "correct": 712562}}], "live": false, "done": true, "spaced": [{"name": "GELU", "seed": 101, "step": 2000, "weights_sha256": "06a47b549da4b1494f6c21f177acfa862927e851e6f704348d0fcb5676630c72", "validation": {"loss": 1.670357342121285, "bpc": 2.4098162539908476, "perplexity": 5.314066397695198, "accuracy": 0.5120501285347043, "targets": 186720, "correct": 95610}}, {"name": "GELU", "seed": 101, "step": 6000, "weights_sha256": "7fa3cfb1d904ae7f0af45b202b0a18d5a8dcb42cc7e6e05c8cfff84262f6501f", "validation": {"loss": 1.3525532329805199, "bpc": 1.9513218417593308, "perplexity": 3.8672870207654366, "accuracy": 0.6007176520994002, "targets": 186720, "correct": 112166}}, {"name": "GELU", "seed": 101, "step": 8000, "weights_sha256": "b42f3afe5b8bf53c408c51f593dee2d5a4a9f90f0a97291328a0aedffb8a31ab", "validation": {"loss": 1.3239556132923447, "bpc": 1.9100641976539718, "perplexity": 3.758258229699102, "accuracy": 0.6088314053127678, "targets": 186720, "correct": 113681}}, {"name": "AffineBump", "seed": 101, "step": 2000, "weights_sha256": "aaebd5558f2e5a203ff9713ee905c56c245f14b4f73f3909b13a8275e69bf3d2", "validation": {"loss": 1.6160502170103466, "bpc": 2.3314676339083604, "perplexity": 5.0331710706320125, "accuracy": 0.5292041559554413, "targets": 186720, "correct": 98813}}, {"name": "AffineBump", "seed": 101, "step": 6000, "weights_sha256": "6f275a8800d5e03d156cebb9e76914d8e4b96b79b83ff60fbb65205250a629e9", "validation": {"loss": 1.3133602221222835, "bpc": 1.894778279356646, "perplexity": 3.718648225937917, "accuracy": 0.6115199228791773, "targets": 186720, "correct": 114183}}, {"name": "AffineBump", "seed": 101, "step": 8000, "weights_sha256": "c09265b3591b0d5f31cc554ed1204d455ef8c1c427579d2dfe9cccc705073e9e", "validation": {"loss": 1.2867798704701916, "bpc": 1.856430937843088, "perplexity": 3.6211073268960554, "accuracy": 0.6183911739503, "targets": 186720, "correct": 115466}}, {"name": "GELU", "seed": 102, "step": 2000, "weights_sha256": "a0cad17c9aa38829383838d021eb45b7aec97fb90bc23f105bca8a584d96d3c8", "validation": {"loss": 1.6668200000309046, "bpc": 2.404712948099128, "perplexity": 5.295301934684271, "accuracy": 0.5124732219365895, "targets": 186720, "correct": 95689}}, {"name": "GELU", "seed": 102, "step": 6000, "weights_sha256": "37a9003f3fd7ae9145effb3ac75e08fd215c3654af36e089c3cd7273701fdbd1", "validation": {"loss": 1.349822429604315, "bpc": 1.9473821252708374, "perplexity": 3.8567406269302795, "accuracy": 0.6014567266495288, "targets": 186720, "correct": 112304}}, {"name": "GELU", "seed": 102, "step": 8000, "weights_sha256": "3698ca52b7eb2a477d30972aed9f5a3f06bdd8933b1cbe32d09e51579c9f3b19", "validation": {"loss": 1.3213728588116949, "bpc": 1.9063380705729047, "perplexity": 3.7485640955898845, "accuracy": 0.6094794344473008, "targets": 186720, "correct": 113802}}, {"name": "AffineBump", "seed": 102, "step": 2000, "weights_sha256": "d68ea9e8da26816513767d8c777f3f14f238334496b3be28325b9b033b682cd0", "validation": {"loss": 1.5869603146020823, "bpc": 2.2894997759640137, "perplexity": 4.88886570593072, "accuracy": 0.5365841902313625, "targets": 186720, "correct": 100191}}, {"name": "AffineBump", "seed": 102, "step": 6000, "weights_sha256": "f8f660ef95d5adb0b2a3efa9434b022162fb0e5dec73bddb3dcfec60f5d37dec", "validation": {"loss": 1.3031505198795053, "bpc": 1.8800487925620368, "perplexity": 3.680875089160935, "accuracy": 0.6148778920308483, "targets": 186720, "correct": 114810}}, {"name": "AffineBump", "seed": 102, "step": 8000, "weights_sha256": "dcef999f7317742985f48f3770ed0116800b1bddbe4ef8ef32f7c903ba18aa4a", "validation": {"loss": 1.280731142042273, "bpc": 1.8477044673364458, "perplexity": 3.5992703416433716, "accuracy": 0.6206833761782348, "targets": 186720, "correct": 115894}}, {"name": "GELU", "seed": 103, "step": 2000, "weights_sha256": "c51c1c24a5ddc17bf834ed29bf15f245b87dc2407d656775ea74addcbe6a819d", "validation": {"loss": 1.7065293117708211, "bpc": 2.4620013752234193, "perplexity": 5.509805437654203, "accuracy": 0.5020137103684662, "targets": 186720, "correct": 93736}}, {"name": "GELU", "seed": 103, "step": 6000, "weights_sha256": "fcebf32e082afcbcf1db384648ea98cec14087d121b8dd24e9b11e51e955e066", "validation": {"loss": 1.3542247634356193, "bpc": 1.9537333504575976, "perplexity": 3.873756714437893, "accuracy": 0.6010336332476436, "targets": 186720, "correct": 112225}}, {"name": "GELU", "seed": 103, "step": 8000, "weights_sha256": "a207622ec6eb1c2856de6fd918b6de8167dda16ed534707aae03a6f1d77c53c0", "validation": {"loss": 1.3275187326943858, "bpc": 1.9152046923453918, "perplexity": 3.7716732379604565, "accuracy": 0.6071711653813197, "targets": 186720, "correct": 113371}}, {"name": "AffineBump", "seed": 103, "step": 2000, "weights_sha256": "56ad83235d69fb6a794c8400f69b0481a002dd9cc974c02de47a0940caf43f25", "validation": {"loss": 1.635603710556108, "bpc": 2.3596773620788847, "perplexity": 5.132555639912852, "accuracy": 0.5219473007712082, "targets": 186720, "correct": 97458}}, {"name": "AffineBump", "seed": 103, "step": 6000, "weights_sha256": "6ce494634ac3e4245af235390d55cdd0a40f8d5c68fe28646b4f7aa39011fe13", "validation": {"loss": 1.3246262924731955, "bpc": 1.9110317831822128, "perplexity": 3.7607796606911448, "accuracy": 0.6089117395029991, "targets": 186720, "correct": 113696}}, {"name": "AffineBump", "seed": 103, "step": 8000, "weights_sha256": "1b2c95dd06cf4ce25a3fbd8e4838f79f512403c57e5a55b797631e6d5d3d8931", "validation": {"loss": 1.2973722958243956, "bpc": 1.871712577372585, "perplexity": 3.659667498289085, "accuracy": 0.6160507712082263, "targets": 186720, "correct": 115029}}]}/*SCALE_DATA*/;
+const el=id=>document.getElementById(id);
+const fmt=(n,d=4)=>n.toFixed(d).replace('.',',');
+const int=n=>n.toLocaleString("ru-RU"),mean=a=>a.reduce((x,y)=>x+y,0)/a.length;
+const cfg=data.config, rows=data.runs, names=['AffineBump','GELU'];
+const get=(seed,name)=>rows.find(r=>r.seed===seed&&r.name===name);
+const last=r=>r?.history.at(-1), done=rows.reduce((s,r)=>s+last(r).step,0),total=cfg.steps*cfg.seeds.length*2;
+const state=new URLSearchParams(location.hash.slice(1));
+let selected=state.get('s')||'all',zoom=state.get('z')==='1';
+el('target').value=state.get('t')==='without_unk'?'without_unk':'test';
+el('bar').firstElementChild.style.width=100*done/total+'%';
+el('status').textContent=(done<total?'В ПРОЦЕССЕ · ':'ОБУЧЕНИЕ ЗАВЕРШЕНО · ')+int(done)+' / '+int(total);
+el('info').textContent=int(rows[0]?.params||10854171)+' параметров · '+cfg.model.layers+' блоков · '+cfg.model.width+' каналов · контекст '+cfg.model.context+' символов';
+el('footer').textContent=data.live?'Страница обновляется раз в минуту. Новые значения появляются после сохранения очередного замера.':'Итоговые показатели — средние по запускам на одном и том же тексте. На последней четверти обучения скорость постоянна.';
+function row(id,values,active=false){
+ const tr=el(id).insertRow();if(active)tr.className='active';
+ for(const value of values)tr.insertCell().textContent=value;
+}
+function draw(){
+ const target=el('target').value, seeds=cfg.seeds.filter(n=>selected==='all'||String(n)===selected);
+ history.replaceState(null,'','#s='+selected+'&z='+(zoom?1:0)+'&t='+target);
+ for(const b of document.querySelectorAll('#seeds button'))b.setAttribute('aria-pressed',String(b.value===selected));
+ el('zoom').setAttribute('aria-pressed',String(zoom));
+ el('zoom').textContent=zoom?'Все шаги':'Последние '+int(cfg.steps-cfg.decay_end)+' шагов';
+ for(const id of ['results','compare','list'])el(id).replaceChildren();
+ const curves={},test={};
+ const start=zoom?cfg.decay_end:0;
+ const available=rows.filter(r=>seeds.includes(r.seed));
+ const steps=[...new Set(available.flatMap(r=>r.history.map(h=>h.step)))].sort((a,b)=>a-b);
+ for(const name of names){
+  curves[name]=new Map();
+  const group=available.filter(r=>r.name===name);
+  for(const s of steps){
+   const points=group.map(r=>r.history.find(h=>h.step===s)?.validation.bpc).filter(Number.isFinite);
+   if(points.length)curves[name].set(s,mean(points));
+  }
+  if(group.length===seeds.length&&group.every(r=>r[target])){
+   test[name]=mean(group.map(r=>r[target].bpc));
+   row('results',[name,fmt(test[name]),fmt(mean(group.map(r=>r[target].accuracy))*100,2)+' %'],name==='AffineBump');
+  }else row('results',[name,'—','—']);
+ }
+ if(test.GELU&&test.AffineBump){
+  const delta=test.GELU-test.AffineBump;
+  el('summary').textContent='У AffineBump ошибка '+(delta>=0?'меньше':'больше')+' на '+fmt(100*Math.abs(delta)/test.GELU,2)+' % относительно GELU.';
+  el('mask').textContent=int(available[0][target].targets)+' целевых символов на запуск. '+(target==='test'?'Служебные метки входят в оценку.':'Символы метки <unk> исключены только из оценки.');
+ }else{el('summary').textContent='Итог появится после оценки всех финальных моделей.';el('mask').textContent='';}
+ for(const s of seeds)for(const name of names){
+  const p=last(get(s,name));
+  row('list',[s+' · '+name, p?int(p.step):'—',p?fmt(p.validation.bpc):'—'],name==='AffineBump');
+ }
+ el('extra').hidden=!data.spaced;
+ if(data.spaced){
+  el('extraSize').textContent=int(data.spaced[0].validation.targets)+' символов на один запуск. Ошибка измеряется в битах на символ.';
+  el('spaced').replaceChildren();
+  for(const step of [...new Set(data.spaced.map(r=>r.step))].sort((a,b)=>a-b)){
+   const [a,b]=names.map(name=>mean(data.spaced.filter(r=>r.step===step && r.name===name && seeds.includes(r.seed)).map(r=>r.validation.bpc)));
+   row('spaced',[int(step),fmt(a),fmt(b),fmt(100*(b-a)/b,2)+' %']);
+  }
+ }
+ for(const n of steps.filter(n=>n>=start)){
+  const a=curves.AffineBump.get(n),b=curves.GELU.get(n);
+  const matched=seeds.filter(s=>names.every(name=>get(s,name)?.history.some(h=>h.step===n)));
+  const diff=matched.map(s=>get(s,'GELU').history.find(h=>h.step===n).validation.bpc-get(s,'AffineBump').history.find(h=>h.step===n).validation.bpc);
+  row('compare',[int(n),a==null?'—':fmt(a),b==null?'—':fmt(b),diff.length?fmt(mean(diff)):'—']);
+ }
+ const values=names.flatMap(n=>[...curves[n]].filter(([s])=>s>=start).map(([s,v])=>v));
+ let svg='';
+ if(values.length){
+  const lo=Math.min(...values),hi=Math.max(...values),gap=Math.max(.02,hi-lo)*.12;
+  const x=s=>65+485*(s-start)/(cfg.steps-start),y=v=>240-210*(v-lo+gap)/(hi-lo+2*gap);
+  for(let i=0;i<5;i++){
+   const v=lo-gap+(hi-lo+2*gap)*i/4;
+   svg+='<path stroke="#d7e3e7" d="M60 '+y(v)+'H552"/><text x="54" y="'+(y(v)+4)+'" text-anchor="end" font-size="13" fill="#516779">'+fmt(v,zoom?3:2)+'</text>';
+   const s=start+i*(cfg.steps-start)/4;
+   svg+='<text x="'+x(s)+'" y="266" text-anchor="middle" fill="#516779" font-size="13">'+int(s)+'</text>';
+  }
+  for(const [name,color,style] of [['GELU','#ab4d14','6 5'],['AffineBump','#007267','none']]){
+   const pts=[...curves[name]].filter(([s])=>s>=start);
+   svg+='<polyline stroke="'+color+'" fill="none" stroke-width="2.8" stroke-dasharray="'+style+'" points="'+pts.map(([s,v])=>x(s)+','+y(v)).join(' ')+'"/>';
+   for(const [s,v] of pts)svg+='<circle fill="'+color+'" stroke="white" stroke-width="1.5" r="4.3" cx="'+x(s)+'" cy="'+y(v)+'"><title>'+name+' · '+int(s)+' · '+fmt(v)+'</title></circle>';
+  }
+ }
+ el('curve').innerHTML=svg;
+ el('detail').textContent=values.length?(!data.done?'Кривые показывают доступные замеры. Разница рассчитана только по совпадающим парам.':'Сдвиг с шага '+int(cfg.decay_end)+' до '+int(cfg.steps)+' в битах на символ. '+names.map(n=>n+' '+fmt(curves[n].get(cfg.steps)-curves[n].get(cfg.decay_end))).join(' · ')):'Пока нет замеров в этом интервале.';
+}
+for(const v of ['all',...cfg.seeds]){
+ const b=document.createElement('button');b.value=String(v);b.textContent=v==='all'?'Среднее':'Старт '+v;
+ b.onclick=()=>{selected=b.value;draw()};el('seeds').append(b);
+}
+el('target').onchange=draw;el('zoom').onclick=()=>{zoom=!zoom;draw()};draw();
+if(data.live)setTimeout(()=>location.reload(),60000);
+</script>
+</html>

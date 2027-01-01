@@ -8,6 +8,22 @@ Convert a trained PyTorch classifier to these trees with its weights intact, or 
 
 **First experiment.** On five splits of handwritten digits, conversion preserved every one of 1,800 test predictions. Training a separate EML network from scratch reached 96.5% mean accuracy, the same as the Tanh baseline. The literal interpreter was much slower. [Measurements and limitations](#digits-experiment) · [Инструкция на русском](README.ru.md)
 
+## Longer training at 10.85M parameters
+
+[Long-run comparison](benchmarks/scale/README.md) · [Interactive report](benchmarks/scale/index.html)
+
+This paired experiment uses WikiText-2, five transformer blocks and a width of 512. GELU and AffineBump start from identical weights within each of three seeds. Training runs for 8,000 updates with a constant final learning rate for the last 2,000. The script can resume from saved model and AdamW state.
+
+AffineBump reduced mean test bits per character by 2.69% and increased top-1 accuracy from 61.03% to 61.99%. Its compact forward pass took 9.72% longer on one M1 CPU thread. The advantage narrowed during training. Both validation curves were still improving at the end.
+
+```sh
+# After installation from the instructions below
+python -m eml_net.scale
+python -m eml_net.scale_eval
+python -m eml_net.wiki_profile --folder artifacts/scale/run
+python benchmarks/scale/report.py --folder artifacts/scale/run
+```
+
 ## WikiText-2 transfer
 
 [The larger transformer study](benchmarks/wiki/README.md) runs seven fixed activations with 1,315,867 parameters on WikiText-2. AffineBump reached 54.15% top-1 character accuracy, compared with 51.64% for GELU. This measures early training on a single corpus. A two-block control keeps the same vocabulary, 96-character context, training windows and optimizer budget. The [interactive report](benchmarks/wiki/index.html) compares both sizes, all three starts and scores with and without unknown-word marker targets. Open it locally after cloning.

@@ -36,3 +36,5 @@ jobs:
           git diff --exit-code -- benchmarks/language/index.html
           .venv/bin/python benchmarks/wiki/report.py --out artifacts/wiki-report.html
           cmp benchmarks/wiki/index.html artifacts/wiki-report.html
+          .venv/bin/python benchmarks/scale/report.py --out artifacts/scale-report.html
+          cmp benchmarks/scale/index.html artifacts/scale-report.html

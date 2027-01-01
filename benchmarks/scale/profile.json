@@ -1,0 +1,163 @@
+{
+  "device": "cpu",
+  "threads": 1,
+  "batch": 6,
+  "context": 96,
+  "median_ms": {
+    "GELU": 23.4689995,
+    "AffineBump": 25.750999999999998,
+    "AffineBump_tree": 70.2285
+  },
+  "runs": [
+    {
+      "seed": 101,
+      "tree_check": {
+        "AffineBump": {
+          "preactivation_ranges": [
+            [
+              -5.5858330726623535,
+              6.970590591430664
+            ],
+            [
+              -8.648824691772461,
+              8.776589393615723
+            ],
+            [
+              -9.276968955993652,
+              9.594552993774414
+            ],
+            [
+              -9.554871559143066,
+              9.686141967773438
+            ],
+            [
+              -9.197052001953125,
+              10.579639434814453
+            ]
+          ],
+          "compared_targets": 18432,
+          "comparisons": {
+            "selected": {
+              "max_logit_error": 0.0,
+              "changed_predictions": 0
+            },
+            "direct": {
+              "max_logit_error": 3.0517578125e-05,
+              "changed_predictions": 0
+            }
+          },
+          "gradient": {
+            "targets": 576,
+            "relative_l2": 1.5911484322122934e-06,
+            "max_abs": 8.195638656616211e-08
+          }
+        }
+      },
+      "ms": {
+        "GELU": 23.280770499999996,
+        "AffineBump": 25.551229499999998,
+        "AffineBump_tree": 70.17958349999999
+      }
+    },
+    {
+      "seed": 102,
+      "tree_check": {
+        "AffineBump": {
+          "preactivation_ranges": [
+            [
+              -7.476121425628662,
+              8.05823802947998
+            ],
+            [
+              -8.616673469543457,
+              8.783447265625
+            ],
+            [
+              -8.264429092407227,
+              9.680376052856445
+            ],
+            [
+              -8.628534317016602,
+              9.123994827270508
+            ],
+            [
+              -8.889474868774414,
+              9.718570709228516
+            ]
+          ],
+          "compared_targets": 18432,
+          "comparisons": {
+            "selected": {
+              "max_logit_error": 0.0,
+              "changed_predictions": 0
+            },
+            "direct": {
+              "max_logit_error": 2.0503997802734375e-05,
+              "changed_predictions": 0
+            }
+          },
+          "gradient": {
+            "targets": 576,
+            "relative_l2": 1.6705095829047762e-06,
+            "max_abs": 6.705522537231445e-08
+          }
+        }
+      },
+      "ms": {
+        "GELU": 23.4689995,
+        "AffineBump": 25.750999999999998,
+        "AffineBump_tree": 70.2285
+      }
+    },
+    {
+      "seed": 103,
+      "tree_check": {
+        "AffineBump": {
+          "preactivation_ranges": [
+            [
+              -7.302083969116211,
+              7.644245147705078
+            ],
+            [
+              -8.83138656616211,
+              8.525484085083008
+            ],
+            [
+              -9.047317504882812,
+              9.457820892333984
+            ],
+            [
+              -9.019492149353027,
+              10.606208801269531
+            ],
+            [
+              -9.345760345458984,
+              9.937211990356445
+            ]
+          ],
+          "compared_targets": 18432,
+          "comparisons": {
+            "selected": {
+              "max_logit_error": 0.0,
+              "changed_predictions": 0
+            },
+            "direct": {
+              "max_logit_error": 1.9788742065429688e-05,
+              "changed_predictions": 0
+            }
+          },
+          "gradient": {
+            "targets": 576,
+            "relative_l2": 1.9269998264875254e-06,
+            "max_abs": 1.0803341865539551e-07
+          }
+        }
+      },
+      "ms": {
+        "GELU": 23.616,
+        "AffineBump": 25.824541999999997,
+        "AffineBump_tree": 70.717146
+      }
+    }
+  ]
+}

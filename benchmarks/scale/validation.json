@@ -1,0 +1,257 @@
+{
+  "block_stride": 6,
+  "runs": [
+    {
+      "name": "GELU",
+      "seed": 101,
+      "step": 2000,
+      "weights_sha256": "06a47b549da4b1494f6c21f177acfa862927e851e6f704348d0fcb5676630c72",
+      "validation": {
+        "loss": 1.670357342121285,
+        "bpc": 2.4098162539908476,
+        "perplexity": 5.314066397695198,
+        "accuracy": 0.5120501285347043,
+        "targets": 186720,
+        "correct": 95610
+      }
+    },
+    {
+      "name": "GELU",
+      "seed": 101,
+      "step": 6000,
+      "weights_sha256": "7fa3cfb1d904ae7f0af45b202b0a18d5a8dcb42cc7e6e05c8cfff84262f6501f",
+      "validation": {
+        "loss": 1.3525532329805199,
+        "bpc": 1.9513218417593308,
+        "perplexity": 3.8672870207654366,
+        "accuracy": 0.6007176520994002,
+        "targets": 186720,
+        "correct": 112166
+      }
+    },
+    {
+      "name": "GELU",
+      "seed": 101,
+      "step": 8000,
+      "weights_sha256": "b42f3afe5b8bf53c408c51f593dee2d5a4a9f90f0a97291328a0aedffb8a31ab",
+      "validation": {
+        "loss": 1.3239556132923447,
+        "bpc": 1.9100641976539718,
+        "perplexity": 3.758258229699102,
+        "accuracy": 0.6088314053127678,
+        "targets": 186720,
+        "correct": 113681
+      }
+    },
+    {
+      "name": "AffineBump",
+      "seed": 101,
+      "step": 2000,
+      "weights_sha256": "aaebd5558f2e5a203ff9713ee905c56c245f14b4f73f3909b13a8275e69bf3d2",
+      "validation": {
+        "loss": 1.6160502170103466,
+        "bpc": 2.3314676339083604,
+        "perplexity": 5.0331710706320125,
+        "accuracy": 0.5292041559554413,
+        "targets": 186720,
+        "correct": 98813
+      }
+    },
+    {
+      "name": "AffineBump",
+      "seed": 101,
+      "step": 6000,
+      "weights_sha256": "6f275a8800d5e03d156cebb9e76914d8e4b96b79b83ff60fbb65205250a629e9",
+      "validation": {
+        "loss": 1.3133602221222835,
+        "bpc": 1.894778279356646,
+        "perplexity": 3.718648225937917,
+        "accuracy": 0.6115199228791773,
+        "targets": 186720,
+        "correct": 114183
+      }
+    },
+    {
+      "name": "AffineBump",
+      "seed": 101,
+      "step": 8000,
+      "weights_sha256": "c09265b3591b0d5f31cc554ed1204d455ef8c1c427579d2dfe9cccc705073e9e",
+      "validation": {
+        "loss": 1.2867798704701916,
+        "bpc": 1.856430937843088,
+        "perplexity": 3.6211073268960554,
+        "accuracy": 0.6183911739503,
+        "targets": 186720,
+        "correct": 115466
+      }
+    },
+    {
+      "name": "GELU",
+      "seed": 102,
+      "step": 2000,
+      "weights_sha256": "a0cad17c9aa38829383838d021eb45b7aec97fb90bc23f105bca8a584d96d3c8",
+      "validation": {
+        "loss": 1.6668200000309046,
+        "bpc": 2.404712948099128,
+        "perplexity": 5.295301934684271,
+        "accuracy": 0.5124732219365895,
+        "targets": 186720,
+        "correct": 95689
+      }
+    },
+    {
+      "name": "GELU",
+      "seed": 102,
+      "step": 6000,
+      "weights_sha256": "37a9003f3fd7ae9145effb3ac75e08fd215c3654af36e089c3cd7273701fdbd1",
+      "validation": {
+        "loss": 1.349822429604315,
+        "bpc": 1.9473821252708374,
+        "perplexity": 3.8567406269302795,
+        "accuracy": 0.6014567266495288,
+        "targets": 186720,
+        "correct": 112304
+      }
+    },
+    {
+      "name": "GELU",
+      "seed": 102,
+      "step": 8000,
+      "weights_sha256": "3698ca52b7eb2a477d30972aed9f5a3f06bdd8933b1cbe32d09e51579c9f3b19",
+      "validation": {
+        "loss": 1.3213728588116949,
+        "bpc": 1.9063380705729047,
+        "perplexity": 3.7485640955898845,
+        "accuracy": 0.6094794344473008,
+        "targets": 186720,
+        "correct": 113802
+      }
+    },
+    {
+      "name": "AffineBump",
+      "seed": 102,
+      "step": 2000,
+      "weights_sha256": "d68ea9e8da26816513767d8c777f3f14f238334496b3be28325b9b033b682cd0",
+      "validation": {
+        "loss": 1.5869603146020823,
+        "bpc": 2.2894997759640137,
+        "perplexity": 4.88886570593072,
+        "accuracy": 0.5365841902313625,
+        "targets": 186720,
+        "correct": 100191
+      }
+    },
+    {
+      "name": "AffineBump",
+      "seed": 102,
+      "step": 6000,
+      "weights_sha256": "f8f660ef95d5adb0b2a3efa9434b022162fb0e5dec73bddb3dcfec60f5d37dec",
+      "validation": {
+        "loss": 1.3031505198795053,
+        "bpc": 1.8800487925620368,
+        "perplexity": 3.680875089160935,
+        "accuracy": 0.6148778920308483,
+        "targets": 186720,
+        "correct": 114810
+      }
+    },
+    {
+      "name": "AffineBump",
+      "seed": 102,
+      "step": 8000,
+      "weights_sha256": "dcef999f7317742985f48f3770ed0116800b1bddbe4ef8ef32f7c903ba18aa4a",
+      "validation": {
+        "loss": 1.280731142042273,
+        "bpc": 1.8477044673364458,
+        "perplexity": 3.5992703416433716,
+        "accuracy": 0.6206833761782348,
+        "targets": 186720,
+        "correct": 115894
+      }
+    },
+    {
+      "name": "GELU",
+      "seed": 103,
+      "step": 2000,
+      "weights_sha256": "c51c1c24a5ddc17bf834ed29bf15f245b87dc2407d656775ea74addcbe6a819d",
+      "validation": {
+        "loss": 1.7065293117708211,
+        "bpc": 2.4620013752234193,
+        "perplexity": 5.509805437654203,
+        "accuracy": 0.5020137103684662,
+        "targets": 186720,
+        "correct": 93736
+      }
+    },
+    {
+      "name": "GELU",
+      "seed": 103,
+      "step": 6000,
+      "weights_sha256": "fcebf32e082afcbcf1db384648ea98cec14087d121b8dd24e9b11e51e955e066",
+      "validation": {
+        "loss": 1.3542247634356193,
+        "bpc": 1.9537333504575976,
+        "perplexity": 3.873756714437893,
+        "accuracy": 0.6010336332476436,
+        "targets": 186720,
+        "correct": 112225
+      }
+    },
+    {
+      "name": "GELU",
+      "seed": 103,
+      "step": 8000,
+      "weights_sha256": "a207622ec6eb1c2856de6fd918b6de8167dda16ed534707aae03a6f1d77c53c0",
+      "validation": {
+        "loss": 1.3275187326943858,
+        "bpc": 1.9152046923453918,
+        "perplexity": 3.7716732379604565,
+        "accuracy": 0.6071711653813197,
+        "targets": 186720,
+        "correct": 113371
+      }
+    },
+    {
+      "name": "AffineBump",
+      "seed": 103,
+      "step": 2000,
+      "weights_sha256": "56ad83235d69fb6a794c8400f69b0481a002dd9cc974c02de47a0940caf43f25",
+      "validation": {
+        "loss": 1.635603710556108,
+        "bpc": 2.3596773620788847,
+        "perplexity": 5.132555639912852,
+        "accuracy": 0.5219473007712082,
+        "targets": 186720,
+        "correct": 97458
+      }
+    },
+    {
+      "name": "AffineBump",
+      "seed": 103,
+      "step": 6000,
+      "weights_sha256": "6ce494634ac3e4245af235390d55cdd0a40f8d5c68fe28646b4f7aa39011fe13",
+      "validation": {
+        "loss": 1.3246262924731955,
+        "bpc": 1.9110317831822128,
+        "perplexity": 3.7607796606911448,
+        "accuracy": 0.6089117395029991,
+        "targets": 186720,
+        "correct": 113696
+      }
+    },
+    {
+      "name": "AffineBump",
+      "seed": 103,
+      "step": 8000,
+      "weights_sha256": "1b2c95dd06cf4ce25a3fbd8e4838f79f512403c57e5a55b797631e6d5d3d8931",
+      "validation": {
+        "loss": 1.2973722958243956,
+        "bpc": 1.871712577372585,
+        "perplexity": 3.659667498289085,
+        "accuracy": 0.6160507712082263,
+        "targets": 186720,
+        "correct": 115029
+      }
+    }
+  ]
+}
